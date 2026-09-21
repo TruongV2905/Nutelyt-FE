@@ -1,10 +1,8 @@
-import type { User } from "@/types/uset.type";
+import type { AuthenticatedUser } from "@/types/user.type";
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
-
-
 interface UserState {
-  user: User | null;
+  user: AuthenticatedUser | null;
   isAuthenticated: boolean;
 }
 
@@ -18,7 +16,7 @@ const userSlice = createSlice({
   initialState,
 
   reducers: {
-    setUser: (state, action: PayloadAction<User>) => {
+    setUser: (state, action: PayloadAction<AuthenticatedUser>) => {
       state.user = action.payload;
       state.isAuthenticated = true;
     },

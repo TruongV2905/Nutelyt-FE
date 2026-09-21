@@ -78,6 +78,7 @@ export const createQueryHook = <TData = unknown>(
             result: data.result,
             message: data.message,
             code: data.code,
+            success: data.success,
           };
         },
 
@@ -141,6 +142,7 @@ export const createMutationHook = <TResponse = unknown, TVariables = unknown>({
           result: res.data.result,
           message: res.data.message,
           code: res.data.code,
+          success: res.data.success,
         };
       },
 
@@ -204,6 +206,7 @@ export const createPostQueryHook = <TData = unknown, TVariables = unknown>(
             result: res.data.result,
             message: res.data.message,
             code: res.data.code,
+            success: res.data.success,
           };
         },
 
@@ -293,6 +296,7 @@ export const createInfiniteQueryHook = <TItem = unknown>(
           result: data.result,
           message: data.message,
           code: data.code,
+          success: data.success,
         };
       },
 
