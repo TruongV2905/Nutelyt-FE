@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { ChevronLeftIcon, ChevronRightIcon, MenuIcon, XIcon } from "lucide-react"
 import { SidebarMenu } from "./SidebarMenu"
 import { SidebarUserCard } from "./SidebarUserCard"
@@ -9,6 +9,24 @@ import type { SidebarProps } from "./types"
 export function Sidebar({ className, onCollapsedChange }: SidebarProps) {
   const [isCollapsed, setIsCollapsed] = useState(false)
   const [isMobileOpen, setIsMobileOpen] = useState(false)
+
+  // Handle keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // ESC to close mobile sidebar
+      if (e.key === "Escape" && isMobileOpen) {
+        setIsMobileOpen(false)
+      }
+      // Ctrl+B to toggle collapse (desktop only)
+      if (e.ctrlKey && e.key === "b") {
+        e.preventDefault()
+        handleToggleCollapse()
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown)
+    return () => document.removeEventListener("keydown", handleKeyDown)
+  }, [isMobileOpen])
 
   const handleToggleCollapse = () => {
     const newState = !isCollapsed
@@ -22,20 +40,12 @@ export function Sidebar({ className, onCollapsedChange }: SidebarProps) {
 
   return (
     <>
-      {/* Mobile Toggle Button */}
-      <button
-        onClick={() => setIsMobileOpen(!isMobileOpen)}
-        className="fixed bottom-4 right-4 z-40 flex lg:hidden items-center justify-center size-12 rounded-full bg-primary text-primary-foreground shadow-lg hover:shadow-xl transition-shadow"
-        aria-label="Toggle sidebar"
-      >
-        {isMobileOpen ? <XIcon className="size-5" /> : <MenuIcon className="size-5" />}
-      </button>
-
       {/* Overlay for Mobile */}
       {isMobileOpen && (
         <div
-          className="fixed inset-0 z-30 bg-black/50 lg:hidden"
+          className="fixed inset-0 z-30 bg-black/50 lg:hidden transition-opacity duration-300"
           onClick={handleCloseMobile}
+          aria-hidden="true"
         />
       )}
 
@@ -47,23 +57,28 @@ export function Sidebar({ className, onCollapsedChange }: SidebarProps) {
           isMobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
           className
         )}
+        role="navigation"
+        aria-label="Main navigation"
       >
         {/* Header - Logo & Collapse Button */}
-        <div className="flex h-16 items-center justify-between border-b border-sidebar-border px-4">
-          <Logo
-            className={cn(
-              "transition-opacity duration-300",
-              isCollapsed ? "opacity-0" : "opacity-100"
-            )}
-            variant="compact"
-            withLabel={false}
-          />
+        <div className="flex h-16 items-center justify-between border-b border-sidebar-border px-4 flex-shrink-0">
+          <div className={cn(
+            "transition-all duration-300 overflow-hidden",
+            isCollapsed ? "w-0" : "w-auto"
+          )}>
+            <Logo
+              className="transition-opacity duration-300"
+              variant="main"
+              withLabel={false}
+            />
+          </div>
 
           {/* Collapse Toggle - Desktop Only */}
           <button
             onClick={handleToggleCollapse}
-            className="hidden lg:flex items-center justify-center size-8 rounded-lg hover:bg-sidebar-accent/50 transition-colors"
-            aria-label="Toggle sidebar"
+            className="hidden lg:flex items-center justify-center size-8 rounded-lg hover:bg-sidebar-accent/50 transition-colors flex-shrink-0"
+            aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={isCollapsed ? "Expand (Ctrl+B)" : "Collapse (Ctrl+B)"}
           >
             {isCollapsed ? (
               <ChevronRightIcon className="size-5" />
@@ -75,7 +90,7 @@ export function Sidebar({ className, onCollapsedChange }: SidebarProps) {
           {/* Mobile Close Button */}
           <button
             onClick={handleCloseMobile}
-            className="lg:hidden flex items-center justify-center size-8 rounded-lg hover:bg-sidebar-accent/50 transition-colors"
+            className="lg:hidden flex items-center justify-center size-8 rounded-lg hover:bg-sidebar-accent/50 transition-colors flex-shrink-0"
             aria-label="Close sidebar"
           >
             <XIcon className="size-5" />
@@ -83,12 +98,12 @@ export function Sidebar({ className, onCollapsedChange }: SidebarProps) {
         </div>
 
         {/* Navigation Menu */}
-        <nav className="flex-1 overflow-y-auto px-3 py-4">
+        <nav className="flex-1 overflow-y-auto px-2 py-4" role="menubar">
           <SidebarMenu isCollapsed={isCollapsed} onItemClick={handleCloseMobile} />
         </nav>
 
         {/* User Card & Logout */}
-        <div className="border-t border-sidebar-border p-3">
+        <div className="border-t border-sidebar-border p-2 flex-shrink-0">
           <SidebarUserCard isCollapsed={isCollapsed} />
         </div>
       </aside>

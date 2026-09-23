@@ -60,7 +60,7 @@ export function SidebarMenu({ isCollapsed, onItemClick }: SidebarMenuProps) {
   }
 
   return (
-    <div className="space-y-1">
+    <div className="space-y-1.5">
       {MENU_ITEMS.map((item) => (
         <div key={item.id}>
           <SidebarMenuItem
@@ -73,7 +73,7 @@ export function SidebarMenu({ isCollapsed, onItemClick }: SidebarMenuProps) {
 
           {/* Submenu Items */}
           {item.submenu && !isCollapsed && expandedMenu === item.id && (
-            <div className="mt-1 space-y-1 pl-2 border-l border-sidebar-accent/30">
+            <div className="mt-2 ml-2 space-y-1 pl-3 border-l-2 border-sidebar-primary/30">
               {item.submenu.map((subitem) => (
                 <SidebarMenuItem
                   key={subitem.id}
