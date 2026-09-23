@@ -2,6 +2,7 @@ import { useState } from "react"
 import { CalendarDaysIcon, CalendarRangeIcon, ReceiptTextIcon, TrendingUpIcon } from "lucide-react"
 import { PageHeader } from "@/components/common/PageHeader"
 import { StatCard } from "@/components/common/StatCard"
+import { ColumnChart } from "@/components/common/ColumnChart"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import {
@@ -37,6 +38,12 @@ export default function DashboardPage() {
 
   const customResult = customQuery.data?.result
 
+  const chartData = [
+    { label: "Hôm nay", value: dayQuery.data?.result.totalRevenue || 0 },
+    { label: "Tháng này", value: monthQuery.data?.result.totalRevenue || 0 },
+    { label: "Năm nay", value: yearQuery.data?.result.totalRevenue || 0 },
+  ]
+
   return (
     <div className="space-y-4">
       <PageHeader
@@ -71,19 +78,24 @@ export default function DashboardPage() {
         />
       </div>
 
-      <Card>
+      <ColumnChart
+        title="So sánh doanh thu theo kỳ"
+        data={chartData}
+      />
+
+      <Card className="border-secondary/30">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-sm">
-            <CalendarRangeIcon className="size-4 text-muted-foreground" />
+            <CalendarRangeIcon className="size-4 text-primary" />
             Xem doanh thu theo kỳ khác
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex flex-wrap items-end gap-3">
-            <div className="space-y-1.5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <div className="space-y-1.5 flex-1">
               <label className="text-xs font-medium text-muted-foreground">Kỳ</label>
               <Select value={customPeriod} onValueChange={(v) => setCustomPeriod(v as RevenuePeriod)}>
-                <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="bg-card"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="DAY">Ngày</SelectItem>
                   <SelectItem value="MONTH">Tháng</SelectItem>
@@ -91,41 +103,46 @@ export default function DashboardPage() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 flex-1">
               <label className="text-xs font-medium text-muted-foreground">Ngày tham chiếu</label>
               <Input
                 type="date"
                 value={customDate}
                 onChange={(e) => setCustomDate(e.target.value)}
-                className="w-44"
+                className="bg-card"
               />
             </div>
           </div>
 
           {customQuery.isLoading ? (
-            <p className="text-sm text-muted-foreground">Đang tải...</p>
+            <div className="flex items-center justify-center p-8">
+              <p className="text-sm text-muted-foreground">Đang tải dữ liệu...</p>
+            </div>
           ) : customQuery.isError ? (
-            <p className="text-sm text-destructive">Không tải được dữ liệu doanh thu.</p>
+            <div className="flex items-center justify-center p-8">
+              <p className="text-sm text-destructive">Không tải được dữ liệu doanh thu.</p>
+            </div>
           ) : customResult ? (
-            <div className="grid gap-3 rounded-lg border border-border bg-muted/30 p-4 sm:grid-cols-3">
-              <div>
-                <p className="text-xs text-muted-foreground">Tổng doanh thu</p>
-                <p className="text-xl font-semibold text-foreground">
+            <div className="grid gap-4 rounded-lg border border-secondary/20 bg-secondary/5 p-4 sm:grid-cols-3">
+              <div className="space-y-1">
+                <p className="text-xs font-medium text-muted-foreground">Tổng doanh thu</p>
+                <p className="text-2xl font-bold text-primary">
                   {formatMoney(customResult.totalRevenue)}
                 </p>
               </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Số đơn đã thanh toán</p>
-                <p className="text-xl font-semibold text-foreground">{customResult.paidOrders}</p>
+              <div className="space-y-1">
+                <p className="text-xs font-medium text-muted-foreground">Số đơn đã thanh toán</p>
+                <p className="text-2xl font-bold text-primary">{customResult.paidOrders}</p>
               </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Khoảng thời gian</p>
-                <p className="text-sm text-foreground">
-                  {customResult.fromDate} → {customResult.toDate} ({customResult.timezone})
+              <div className="space-y-1">
+                <p className="text-xs font-medium text-muted-foreground">Khoảng thời gian</p>
+                <p className="text-sm font-medium">
+                  {customResult.fromDate} → {customResult.toDate}
                 </p>
+                <p className="text-xs text-muted-foreground">({customResult.timezone})</p>
               </div>
-              <div className="col-span-full text-xs text-muted-foreground">
-                Dữ liệu tính đến {formatDateTimeVietnam(customResult.generatedAt)}
+              <div className="col-span-full border-t border-secondary/20 pt-3 text-xs text-muted-foreground">
+                Dữ liệu cập nhật: {formatDateTimeVietnam(customResult.generatedAt)}
               </div>
             </div>
           ) : null}

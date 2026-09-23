@@ -40,7 +40,7 @@ export default function AdminLayout() {
     <div className="flex min-h-svh bg-background">
       <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col bg-sidebar text-sidebar-foreground lg:flex">
         <div className="flex h-14 items-center border-b border-sidebar-border px-4">
-          <Logo className="text-sidebar-foreground" />
+          <Logo className="text-sidebar-foreground" variant="text" withLabel={false} />
         </div>
         <nav className="flex-1 space-y-0.5 overflow-y-auto p-3">
           {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
