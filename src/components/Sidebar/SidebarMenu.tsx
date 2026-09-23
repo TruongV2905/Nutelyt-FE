@@ -1,14 +1,16 @@
 import {
   LayoutDashboardIcon,
   UsersIcon,
-  BarChart3Icon,
-  ShoppingBagIcon,
-  SettingsIcon,
+  Apple,
+  TargetIcon,
+  ShieldAlertIcon,
+  SproutIcon,
   ChevronDownIcon,
 } from "lucide-react"
 import { SidebarMenuItem } from "./SidebarMenuItem"
 import { useState } from "react"
 import { cn } from "cn"
+import { ROUTE } from "@/models/routePath"
 import type { SidebarMenuProps, MenuItem } from "./types"
 
 const MENU_ITEMS: MenuItem[] = [
@@ -16,36 +18,37 @@ const MENU_ITEMS: MenuItem[] = [
     id: "dashboard",
     label: "Tổng quan",
     icon: LayoutDashboardIcon,
-    href: "/admin/dashboard",
+    href: ROUTE.ADMIN_DASHBOARD,
   },
   {
     id: "users",
     label: "Người dùng",
     icon: UsersIcon,
-    href: "/admin/users",
-    badge: "12",
+    href: ROUTE.ADMIN_USERS,
   },
   {
-    id: "analytics",
-    label: "Phân tích",
-    icon: BarChart3Icon,
-    href: "/admin/analytics",
+    id: "diets",
+    label: "Chế độ ăn",
+    icon: Apple,
+    href: ROUTE.ADMIN_DIETS,
   },
   {
-    id: "products",
-    label: "Sản phẩm",
-    icon: ShoppingBagIcon,
-    submenu: [
-      { id: "products-all", label: "Tất cả sản phẩm", icon: ShoppingBagIcon, href: "/admin/products" },
-      { id: "products-add", label: "Thêm sản phẩm", icon: ShoppingBagIcon, href: "/admin/products/add" },
-      { id: "products-categories", label: "Danh mục", icon: ShoppingBagIcon, href: "/admin/products/categories" },
-    ],
+    id: "health-goals",
+    label: "Mục tiêu sức khỏe",
+    icon: TargetIcon,
+    href: ROUTE.ADMIN_HEALTH_GOALS,
   },
   {
-    id: "settings",
-    label: "Cài đặt",
-    icon: SettingsIcon,
-    href: "/admin/settings",
+    id: "medical-conditions",
+    label: "Bệnh lý",
+    icon: ShieldAlertIcon,
+    href: ROUTE.ADMIN_MEDICAL_CONDITIONS,
+  },
+  {
+    id: "allergies",
+    label: "Dị ứng",
+    icon: SproutIcon,
+    href: ROUTE.ADMIN_ALLERGIES,
   },
 ]
 
