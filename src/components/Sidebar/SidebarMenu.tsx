@@ -9,20 +9,7 @@ import {
 import { SidebarMenuItem } from "./SidebarMenuItem"
 import { useState } from "react"
 import { cn } from "cn"
-
-interface SidebarMenuProps {
-  isCollapsed?: boolean
-  onItemClick?: () => void
-}
-
-export interface MenuItem {
-  id: string
-  label: string
-  icon: any
-  href?: string
-  badge?: string | number
-  submenu?: MenuItem[]
-}
+import type { SidebarMenuProps, MenuItem } from "./types"
 
 const MENU_ITEMS: MenuItem[] = [
   {

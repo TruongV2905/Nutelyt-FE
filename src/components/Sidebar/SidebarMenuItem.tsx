@@ -2,16 +2,7 @@ import { Link, useLocation } from "react-router-dom"
 import { ChevronDownIcon, ChevronRightIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "cn"
-import type { MenuItem } from "./SidebarMenu"
-
-interface SidebarMenuItemProps {
-  item: MenuItem
-  isCollapsed?: boolean
-  isSubmenu?: boolean
-  isExpanded?: boolean
-  onToggleSubmenu?: () => void
-  onClick?: () => void
-}
+import type { MenuItem, SidebarMenuItemProps } from "./types"
 
 export function SidebarMenuItem({
   item,

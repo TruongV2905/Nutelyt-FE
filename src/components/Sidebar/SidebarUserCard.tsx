@@ -1,6 +1,5 @@
 import { LogOutIcon } from "lucide-react"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,11 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { useAppSelector } from "@/redux/hooks"
 import { useLogout } from "@/features/auth/useLogout"
-import { cn } from "cn"
-
-interface SidebarUserCardProps {
-  isCollapsed?: boolean
-}
+import type { SidebarUserCardProps } from "./types"
 
 export function SidebarUserCard({ isCollapsed }: SidebarUserCardProps) {
   const user = useAppSelector((state) => state.user.user)

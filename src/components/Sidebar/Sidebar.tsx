@@ -4,11 +4,7 @@ import { SidebarMenu } from "./SidebarMenu"
 import { SidebarUserCard } from "./SidebarUserCard"
 import { Logo } from "@/components/common/Logo"
 import { cn } from "cn"
-
-interface SidebarProps {
-  className?: string
-  onCollapsedChange?: (collapsed: boolean) => void
-}
+import type { SidebarProps } from "./types"
 
 export function Sidebar({ className, onCollapsedChange }: SidebarProps) {
   const [isCollapsed, setIsCollapsed] = useState(false)
