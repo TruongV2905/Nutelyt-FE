@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { toast } from "react-toastify"
-import { LoaderCircleIcon, LockIcon } from "lucide-react"
+import { EyeIcon, EyeOffIcon, LoaderCircleIcon, LockIcon, MailIcon, ShieldCheckIcon } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -22,6 +22,7 @@ export default function LoginPage() {
 
   const [values, setValues] = useState<LoginInput>({ email: "", password: "" })
   const [errors, setErrors] = useState<Partial<Record<keyof LoginInput, string>>>({})
+  const [showPassword, setShowPassword] = useState(false)
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault()
@@ -63,42 +64,59 @@ export default function LoginPage() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-lg">
-          <LockIcon className="size-4" />
-          Đăng nhập quản trị
-        </CardTitle>
-        <CardDescription>Dành riêng cho tài khoản ADMIN của Nutelyt.</CardDescription>
+    <Card className="border-border/60 gap-5 py-7 shadow-xl shadow-black/5">
+      <CardHeader className="items-center text-center">
+        <div className="mb-1 flex size-11 items-center justify-center rounded-full bg-accent text-accent-foreground">
+          <ShieldCheckIcon className="size-5" />
+        </div>
+        <CardTitle className="text-xl">Đăng nhập quản trị</CardTitle>
+        <CardDescription>Dành riêng cho tài khoản ADMIN của Nutelyt</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="grid gap-4">
           <div className="grid gap-1.5">
             <Label htmlFor="email">Email</Label>
-            <Input
-              id="email"
-              type="email"
-              autoComplete="username"
-              value={values.email}
-              onChange={(e) => setValues((prev) => ({ ...prev, email: e.target.value }))}
-              aria-invalid={Boolean(errors.email)}
-              placeholder="admin@example.com"
-            />
+            <div className="relative">
+              <MailIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                id="email"
+                type="email"
+                autoComplete="username"
+                value={values.email}
+                onChange={(e) => setValues((prev) => ({ ...prev, email: e.target.value }))}
+                aria-invalid={Boolean(errors.email)}
+                placeholder="admin@example.com"
+                className="h-10 pl-8"
+              />
+            </div>
             {errors.email && <p className="text-xs text-destructive">{errors.email}</p>}
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="password">Mật khẩu</Label>
-            <Input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              value={values.password}
-              onChange={(e) => setValues((prev) => ({ ...prev, password: e.target.value }))}
-              aria-invalid={Boolean(errors.password)}
-            />
+            <div className="relative">
+              <LockIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                value={values.password}
+                onChange={(e) => setValues((prev) => ({ ...prev, password: e.target.value }))}
+                aria-invalid={Boolean(errors.password)}
+                className="h-10 pr-9 pl-8"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute top-1/2 right-2.5 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                tabIndex={-1}
+              >
+                {showPassword ? <EyeOffIcon className="size-4" /> : <EyeIcon className="size-4" />}
+              </button>
+            </div>
             {errors.password && <p className="text-xs text-destructive">{errors.password}</p>}
           </div>
-          <Button type="submit" className="mt-1 w-full" disabled={loginMutation.isPending}>
+          <Button type="submit" size="lg" className="mt-1 w-full shadow-md shadow-primary/20" disabled={loginMutation.isPending}>
             {loginMutation.isPending && <LoaderCircleIcon className="animate-spin" />}
             {loginMutation.isPending ? "Đang đăng nhập..." : "Đăng nhập"}
           </Button>

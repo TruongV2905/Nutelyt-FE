@@ -1,0 +1,38 @@
+import type { UnitItem } from "./food.type";
+
+export type { UnitItem };
+
+export interface NutrientItem {
+  id: string;
+  code: string;
+  name: string;
+  unit: string;
+  description?: string;
+}
+
+// POST /api/admin/nutrients
+export interface NutrientRequest {
+  code: string; // regex ^[A-Z][A-Z0-9_]{0,49}$
+  name: string;
+  unit: string; // ký hiệu đơn vị chuẩn của nutrient, VD "g", "mg", "kcal"
+  description?: string;
+}
+
+// POST /api/admin/units
+export interface UnitRequest {
+  code: string; // regex ^[A-Z][A-Z0-9_]{0,49}$
+  name: string;
+  symbol: string;
+}
+
+// PUT /api/admin/foods/{foodId}/nutrients — body request
+export interface FoodNutrientFactInput {
+  nutrientId: string;
+  amount: number;
+  basisQuantity: number;
+  basisUnitId: string;
+}
+
+export interface FoodNutrientsRequest {
+  nutrients: FoodNutrientFactInput[]; // tối đa 100; mảng rỗng = xóa hết facts
+}

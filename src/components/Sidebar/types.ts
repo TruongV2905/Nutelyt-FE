@@ -12,6 +12,8 @@ export interface MenuItem {
 export interface SidebarProps {
   className?: string
   onCollapsedChange?: (collapsed: boolean) => void
+  mobileOpen?: boolean
+  onMobileOpenChange?: (open: boolean) => void
 }
 
 export interface SidebarMenuProps {

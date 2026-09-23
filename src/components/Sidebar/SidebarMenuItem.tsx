@@ -1,5 +1,7 @@
 import { Link, useLocation } from "react-router-dom"
-import { ChevronDownIcon, ChevronRightIcon } from "lucide-react"
+import { createPortal } from "react-dom"
+import { useRef, useState } from "react"
+import { ChevronDownIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "cn"
 import type { SidebarMenuItemProps } from "./types"
@@ -19,6 +21,8 @@ export function SidebarMenuItem({
 }: SidebarMenuItemProps) {
   const location = useLocation()
   const Icon = item.icon
+  const triggerRef = useRef<HTMLAnchorElement & HTMLButtonElement>(null)
+  const [tooltipPos, setTooltipPos] = useState<{ top: number; left: number } | null>(null)
 
   // Normalize both paths for accurate comparison
   const isActive = item.href
@@ -26,8 +30,29 @@ export function SidebarMenuItem({
     : false
   const hasSubmenu = item.submenu && item.submenu.length > 0
 
+  // Tooltip chỉ cần khi thu gọn và (với mục có submenu) chưa mở dropdown bên dưới.
+  const showTooltip = Boolean(isCollapsed) && !isExpanded
+
+  // Dùng React Portal render thẳng ra <body>, định vị bằng toạ độ thật (position: fixed)
+  // thay vì absolute + group-hover bên trong <nav>. <nav> có overflow-y-auto để cuộn dọc
+  // danh sách menu, nên bất kỳ phần tử nào "tràn" ra ngoài khung của nó (kể cả absolute)
+  // đều bị trình duyệt CẮT/ẨN và tự sinh thanh cuộn ngang — đây là nguyên nhân tooltip cũ
+  // bị chìm dưới nền chính và sidebar xuất hiện thanh kéo ngang không mong muốn.
+  function handleMouseEnter() {
+    if (!showTooltip) return
+    const rect = triggerRef.current?.getBoundingClientRect()
+    if (!rect) return
+    setTooltipPos({ top: rect.top + rect.height / 2, left: rect.right + 12 })
+  }
+
+  function handleMouseLeave() {
+    setTooltipPos(null)
+  }
+
   const baseClasses =
-    "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200 relative group outline-none focus-visible:ring-2 focus-visible:ring-sidebar-primary/50"
+    // w-full bắt buộc: <button> không tự giãn hết chiều ngang theo display:flex như <a>/<div>
+    // (form control dùng fit-content cho width:auto bất kể display), nếu thiếu sẽ lệch icon khi thu gọn sidebar.
+    "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200 relative outline-none focus-visible:ring-2 focus-visible:ring-sidebar-primary/50"
 
   const stateClasses = {
     default: "text-sidebar-foreground/70 hover:bg-sidebar-accent/40 hover:text-sidebar-foreground",
@@ -37,18 +62,38 @@ export function SidebarMenuItem({
 
   const state = isActive ? "active" : isSubmenu ? "submenu" : "default"
 
+  // Gate lại bằng showTooltip tại thời điểm render (không chỉ lúc bắt sự kiện hover):
+  // bấm mở dropdown không sinh ra mouseleave, nếu chỉ dựa vào tooltipPos thì tooltip
+  // cũ sẽ đứng yên chồng lên dropdown vừa mở.
+  const tooltip = tooltipPos && showTooltip
+    ? createPortal(
+        <div
+          role="tooltip"
+          style={{ position: "fixed", top: tooltipPos.top, left: tooltipPos.left, transform: "translateY(-50%)" }}
+          className="z-50 whitespace-nowrap rounded-lg bg-sidebar-accent px-3 py-2 text-xs text-sidebar-accent-foreground shadow-lg pointer-events-none"
+        >
+          {item.label}
+          {item.badge && <span className="ml-1 text-sidebar-accent-foreground/70">({item.badge})</span>}
+        </div>,
+        document.body,
+      )
+    : null
+
   return (
     <>
       {item.href && !hasSubmenu ? (
         <Link
+          ref={triggerRef}
           to={item.href}
           onClick={onClick}
+          onMouseEnter={handleMouseEnter}
+          onMouseLeave={handleMouseLeave}
           className={cn(
             baseClasses,
             stateClasses[state],
             isCollapsed && "justify-center"
           )}
-          title={isCollapsed ? item.label : undefined}
+          aria-label={isCollapsed ? item.label : undefined}
           aria-current={isActive ? "page" : undefined}
         >
           <Icon className={cn(
@@ -73,24 +118,18 @@ export function SidebarMenuItem({
               )}
             </>
           )}
-
-          {/* Hover tooltip for collapsed state */}
-          {isCollapsed && (
-            <div className="absolute left-full ml-3 hidden group-hover:block bg-sidebar-accent text-sidebar-accent-foreground px-3 py-2 rounded-lg text-xs whitespace-nowrap z-50 shadow-lg pointer-events-none">
-              <div>{item.label}</div>
-              {item.badge && <div className="text-sidebar-accent-foreground/70">({item.badge})</div>}
-            </div>
-          )}
         </Link>
       ) : (
         <button
+          ref={triggerRef}
           onClick={onToggleSubmenu}
+          onMouseEnter={handleMouseEnter}
+          onMouseLeave={handleMouseLeave}
           className={cn(
             baseClasses,
             stateClasses[state],
             isCollapsed && "justify-center"
           )}
-          title={isCollapsed ? item.label : undefined}
           aria-expanded={isExpanded}
           aria-label={item.label}
           type="button"
@@ -109,16 +148,10 @@ export function SidebarMenuItem({
               />
             </>
           )}
-
-          {/* Hover tooltip for collapsed state */}
-          {isCollapsed && (
-            <div className="absolute left-full ml-3 hidden group-hover:block bg-sidebar-accent text-sidebar-accent-foreground px-3 py-2 rounded-lg text-xs whitespace-nowrap z-50 shadow-lg pointer-events-none flex items-center gap-2">
-              <span>{item.label}</span>
-              <ChevronRightIcon className="size-4" aria-hidden="true" />
-            </div>
-          )}
         </button>
       )}
+
+      {tooltip}
     </>
   )
 }
