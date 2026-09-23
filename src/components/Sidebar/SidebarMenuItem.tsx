@@ -2,7 +2,7 @@ import { Link, useLocation } from "react-router-dom"
 import { ChevronDownIcon, ChevronRightIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "cn"
-import type { MenuItem, SidebarMenuItemProps } from "./types"
+import type { SidebarMenuItemProps } from "./types"
 
 // Normalize path for accurate active state comparison
 const normalizePath = (path: string): string => {

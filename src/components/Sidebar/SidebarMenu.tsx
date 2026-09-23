@@ -5,11 +5,9 @@ import {
   TargetIcon,
   ShieldAlertIcon,
   SproutIcon,
-  ChevronDownIcon,
 } from "lucide-react"
 import { SidebarMenuItem } from "./SidebarMenuItem"
 import { useState } from "react"
-import { cn } from "cn"
 import { ROUTE } from "@/models/routePath"
 import type { SidebarMenuProps, MenuItem } from "./types"
 

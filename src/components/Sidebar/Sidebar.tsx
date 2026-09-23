@@ -1,14 +1,23 @@
-import { useState, useEffect } from "react"
-import { ChevronLeftIcon, ChevronRightIcon, MenuIcon, XIcon } from "lucide-react"
+import { useState, useEffect, useCallback } from "react"
+import { ChevronLeftIcon, ChevronRightIcon, XIcon } from "lucide-react"
 import { SidebarMenu } from "./SidebarMenu"
 import { SidebarUserCard } from "./SidebarUserCard"
 import { Logo } from "@/components/common/Logo"
-import { cn } from "cn"
 import type { SidebarProps } from "./types"
 
 export function Sidebar({ className, onCollapsedChange }: SidebarProps) {
   const [isCollapsed, setIsCollapsed] = useState(false)
   const [isMobileOpen, setIsMobileOpen] = useState(false)
+
+  const handleToggleCollapse = useCallback(() => {
+    const newState = !isCollapsed
+    setIsCollapsed(newState)
+    onCollapsedChange?.(newState)
+  }, [isCollapsed, onCollapsedChange])
+
+  const handleCloseMobile = useCallback(() => {
+    setIsMobileOpen(false)
+  }, [])
 
   // Handle keyboard shortcuts
   useEffect(() => {
@@ -26,17 +35,7 @@ export function Sidebar({ className, onCollapsedChange }: SidebarProps) {
 
     document.addEventListener("keydown", handleKeyDown)
     return () => document.removeEventListener("keydown", handleKeyDown)
-  }, [isMobileOpen])
-
-  const handleToggleCollapse = () => {
-    const newState = !isCollapsed
-    setIsCollapsed(newState)
-    onCollapsedChange?.(newState)
-  }
-
-  const handleCloseMobile = () => {
-    setIsMobileOpen(false)
-  }
+  }, [isMobileOpen, handleToggleCollapse])
 
   return (
     <>
