@@ -45,13 +45,13 @@ export default function DashboardPage() {
   ]
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <PageHeader
         title="Tổng quan"
         description="Doanh thu membership đã xác nhận thanh toán (PAID), theo giờ Việt Nam."
       />
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-3">
         <StatCard
           label={PERIOD_LABEL.DAY}
           value={formatMoney(dayQuery.data?.result.totalRevenue)}
@@ -83,19 +83,19 @@ export default function DashboardPage() {
         data={chartData}
       />
 
-      <Card className="border-secondary/30">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-sm">
-            <CalendarRangeIcon className="size-4 text-primary" />
+      <Card className="border-secondary/30 shadow-sm hover:shadow-md transition-shadow">
+        <CardHeader className="border-b border-secondary/20">
+          <CardTitle className="flex items-center gap-2 text-base font-bold">
+            <CalendarRangeIcon className="size-5 text-primary" />
             Xem doanh thu theo kỳ khác
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-            <div className="space-y-1.5 flex-1">
-              <label className="text-xs font-medium text-muted-foreground">Kỳ</label>
+        <CardContent className="space-y-5 pt-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+            <div className="space-y-2 flex-1">
+              <label className="text-xs font-semibold text-foreground">Kỳ</label>
               <Select value={customPeriod} onValueChange={(v) => setCustomPeriod(v as RevenuePeriod)}>
-                <SelectTrigger className="bg-card"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="bg-card border-secondary/20 hover:border-secondary/40 transition-colors"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="DAY">Ngày</SelectItem>
                   <SelectItem value="MONTH">Tháng</SelectItem>
@@ -103,13 +103,13 @@ export default function DashboardPage() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-1.5 flex-1">
-              <label className="text-xs font-medium text-muted-foreground">Ngày tham chiếu</label>
+            <div className="space-y-2 flex-1">
+              <label className="text-xs font-semibold text-foreground">Ngày tham chiếu</label>
               <Input
                 type="date"
                 value={customDate}
                 onChange={(e) => setCustomDate(e.target.value)}
-                className="bg-card"
+                className="bg-card border-secondary/20 hover:border-secondary/40 transition-colors"
               />
             </div>
           </div>
@@ -123,26 +123,28 @@ export default function DashboardPage() {
               <p className="text-sm text-destructive">Không tải được dữ liệu doanh thu.</p>
             </div>
           ) : customResult ? (
-            <div className="grid gap-4 rounded-lg border border-secondary/20 bg-secondary/5 p-4 sm:grid-cols-3">
-              <div className="space-y-1">
-                <p className="text-xs font-medium text-muted-foreground">Tổng doanh thu</p>
-                <p className="text-2xl font-bold text-primary">
-                  {formatMoney(customResult.totalRevenue)}
-                </p>
+            <div className="space-y-4">
+              <div className="grid gap-4 rounded-xl border border-primary/10 bg-gradient-to-br from-primary/5 to-secondary/5 p-5 sm:grid-cols-3">
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Tổng doanh thu</p>
+                  <p className="text-3xl font-bold text-primary">
+                    {formatMoney(customResult.totalRevenue)}
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Số đơn thanh toán</p>
+                  <p className="text-3xl font-bold text-primary">{customResult.paidOrders}</p>
+                </div>
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Khoảng thời gian</p>
+                  <p className="text-sm font-semibold text-foreground">
+                    {customResult.fromDate} → {customResult.toDate}
+                  </p>
+                  <p className="text-xs text-muted-foreground">({customResult.timezone})</p>
+                </div>
               </div>
-              <div className="space-y-1">
-                <p className="text-xs font-medium text-muted-foreground">Số đơn đã thanh toán</p>
-                <p className="text-2xl font-bold text-primary">{customResult.paidOrders}</p>
-              </div>
-              <div className="space-y-1">
-                <p className="text-xs font-medium text-muted-foreground">Khoảng thời gian</p>
-                <p className="text-sm font-medium">
-                  {customResult.fromDate} → {customResult.toDate}
-                </p>
-                <p className="text-xs text-muted-foreground">({customResult.timezone})</p>
-              </div>
-              <div className="col-span-full border-t border-secondary/20 pt-3 text-xs text-muted-foreground">
-                Dữ liệu cập nhật: {formatDateTimeVietnam(customResult.generatedAt)}
+              <div className="rounded-lg border border-secondary/20 bg-secondary/5 px-4 py-3 text-xs text-muted-foreground">
+                📊 Dữ liệu cập nhật: {formatDateTimeVietnam(customResult.generatedAt)}
               </div>
             </div>
           ) : null}
