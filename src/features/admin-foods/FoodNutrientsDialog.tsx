@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
+import { getApiErrorMessage } from "@/hooks/userAPI"
 import {
   Select,
   SelectContent,
@@ -170,8 +171,7 @@ function FoodNutrientsForm({ foodId, onDone, onCancel }: FoodNutrientsFormProps)
       toast.success("Cập nhật dinh dưỡng thành công")
       onDone()
     } catch (error) {
-      const err = error as { response?: { data?: { message?: string } } }
-      toast.error(err.response?.data?.message ?? "Có lỗi xảy ra, vui lòng thử lại")
+      toast.error(getApiErrorMessage(error, "Có lỗi xảy ra, vui lòng thử lại"))
     }
   }
 

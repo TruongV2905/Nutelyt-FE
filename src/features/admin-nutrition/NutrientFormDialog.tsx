@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { CORE_NUTRIENT_UNITS, nutrientSchema } from "@/schemas/nutrition.schema"
 import type { NutrientInput } from "@/schemas/nutrition.schema"
 import { useCreateAdminNutrient } from "@/features/admin-nutrition/adminNutrition.resource"
+import { getApiErrorMessage } from "@/hooks/userAPI"
 
 const EMPTY_FORM: NutrientInput = { code: "", name: "", unit: "", description: "" }
 
@@ -82,7 +83,7 @@ function NutrientForm({ onDone, onCancel }: { onDone: () => void; onCancel: () =
       } else if (err.response?.data?.message?.toLowerCase().includes("unit must be")) {
         setErrors((prev) => ({ ...prev, unit: err.response?.data?.message }))
       }
-      toast.error(err.response?.data?.message ?? "Có lỗi xảy ra, vui lòng thử lại")
+      toast.error(getApiErrorMessage(error, "Có lỗi xảy ra, vui lòng thử lại"))
     }
   }
 

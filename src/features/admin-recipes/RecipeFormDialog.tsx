@@ -15,6 +15,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
 import { Skeleton } from "@/components/ui/skeleton"
+import { getApiErrorMessage } from "@/hooks/userAPI"
 import {
   Select,
   SelectContent,
@@ -266,8 +267,7 @@ function RecipeForm({ editingId, onDone, onCancel }: RecipeFormProps) {
       }
       onDone()
     } catch (error) {
-      const err = error as { response?: { data?: { message?: string } } }
-      toast.error(err.response?.data?.message ?? "Có lỗi xảy ra, vui lòng thử lại")
+      toast.error(getApiErrorMessage(error, "Có lỗi xảy ra, vui lòng thử lại"))
     }
   }
 

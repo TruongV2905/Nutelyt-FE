@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
+import { getApiErrorMessage } from "@/hooks/userAPI"
 import { catalogItemSchema } from "@/schemas/catalogItem.schema"
 import type { CatalogItemInput } from "@/schemas/catalogItem.schema"
 import type { CatalogItem, CatalogItemRequest } from "@/types/catalog.type"
@@ -142,11 +143,11 @@ function CatalogItemForm({ resource, editingItem, onDone, onCancel }: CatalogIte
       }
       onDone()
     } catch (error) {
-      const err = error as { response?: { status?: number; data?: { message?: string } } }
+      const err = error as { response?: { status?: number } }
       if (err.response?.status === 409) {
         setErrors((prev) => ({ ...prev, code: "Mã đã tồn tại trong danh mục" }))
       }
-      toast.error(err.response?.data?.message ?? "Có lỗi xảy ra, vui lòng thử lại")
+      toast.error(getApiErrorMessage(error, "Có lỗi xảy ra, vui lòng thử lại"))
     }
   }
 

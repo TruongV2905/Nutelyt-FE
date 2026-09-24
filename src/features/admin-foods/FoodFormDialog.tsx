@@ -16,6 +16,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
+import { getApiErrorMessage } from "@/hooks/userAPI"
 import {
   Select,
   SelectContent,
@@ -213,12 +214,12 @@ function FoodForm({ editingId, onDone, onCancel }: FoodFormProps) {
       }
       onDone()
     } catch (error) {
-      const err = error as { response?: { status?: number; data?: { message?: string } } }
-      const message = err.response?.data?.message
-      if (err.response?.status === 409 && message?.toLowerCase().includes("barcode")) {
+      const err = error as { response?: { status?: number } }
+      const message = getApiErrorMessage(error, "Có lỗi xảy ra, vui lòng thử lại")
+      if (err.response?.status === 409 && message.toLowerCase().includes("barcode")) {
         setErrors((prev) => ({ ...prev, barcode: "Barcode đã tồn tại ở thực phẩm khác đang hoạt động" }))
       }
-      toast.error(message ?? "Có lỗi xảy ra, vui lòng thử lại")
+      toast.error(message)
     }
   }
 

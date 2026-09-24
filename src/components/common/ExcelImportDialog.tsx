@@ -12,42 +12,55 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import type { CatalogResource } from "@/features/catalog/catalogResource"
+import { getApiErrorMessage, type MutationHook } from "@/hooks/userAPI"
 
-interface CatalogImportDialogProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  resource: CatalogResource
+interface ExcelImportResult {
+  totalRows: number
+  importedCount: number
 }
 
-export function CatalogImportDialog({ open, onOpenChange, resource }: CatalogImportDialogProps) {
-  const [file, setFile] = useState<File | null>(null);
-  const [sheetNumber, setSheetNumber] = useState(1);
-  const importMutation = resource.useImport();
+interface ExcelImportDialogProps<TResult extends ExcelImportResult> {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  title: string
+  requiredColumns: string
+  useImportMutation: MutationHook<TResult, FormData>
+}
+
+export function ExcelImportDialog<TResult extends ExcelImportResult>({
+  open,
+  onOpenChange,
+  title,
+  requiredColumns,
+  useImportMutation,
+}: ExcelImportDialogProps<TResult>) {
+  const [file, setFile] = useState<File | null>(null)
+  const [sheetNumber, setSheetNumber] = useState("")
+  const importMutation = useImportMutation()
 
   async function handleSubmit(event: React.FormEvent) {
-    event.preventDefault();
+    event.preventDefault()
     if (!file) {
-      toast.error("Vui lòng chọn file Excel (.xlsx/.xls)");
-      return;
+      toast.error("Vui lòng chọn file Excel (.xlsx/.xls)")
+      return
     }
 
-    const formData = new FormData();
-    formData.append("file", file);
+    const formData = new FormData()
+    formData.append("file", file)
 
     try {
       const res = await importMutation.mutateAsync({
         data: formData,
-        pathParams: { sheetNumber },
-      });
+        pathParams: sheetNumber ? { sheetNumber: Number(sheetNumber) } : undefined,
+      })
       toast.success(
         `Import thành công: ${res.result?.importedCount ?? 0}/${res.result?.totalRows ?? 0} dòng`,
-      );
-      setFile(null);
-      onOpenChange(false);
+      )
+      setFile(null)
+      setSheetNumber("")
+      onOpenChange(false)
     } catch (error) {
-      const err = error as { response?: { data?: { message?: string } } };
-      toast.error(err.response?.data?.message ?? "Import thất bại, vui lòng kiểm tra lại file");
+      toast.error(getApiErrorMessage(error, "Import thất bại, vui lòng kiểm tra lại file"))
     }
   }
 
@@ -55,12 +68,10 @@ export function CatalogImportDialog({ open, onOpenChange, resource }: CatalogImp
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Import từ Excel</DialogTitle>
+          <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
             File .xlsx/.xls, dòng đầu tiên của sheet cần có đủ cột (thứ tự tự do):
-            <code className="mt-1 block rounded bg-muted px-2 py-1 text-xs">
-              code | name | description | iconName | iconFamily | displayOrder | color | isActive
-            </code>
+            <code className="mt-1 block rounded bg-muted px-2 py-1 text-xs">{requiredColumns}</code>
           </DialogDescription>
         </DialogHeader>
 
@@ -80,8 +91,9 @@ export function CatalogImportDialog({ open, onOpenChange, resource }: CatalogImp
               id="sheet-number"
               type="number"
               min={1}
+              placeholder="Điền số thứ tự sheet"
               value={sheetNumber}
-              onChange={(e) => setSheetNumber(Number(e.target.value) || 1)}
+              onChange={(e) => setSheetNumber(e.target.value)}
             />
           </div>
 

@@ -25,6 +25,12 @@ export interface UnitRequest {
   symbol: string;
 }
 
+// POST /api/admin/units/import, POST /api/admin/nutrients/import
+export interface NutritionImportResult {
+  totalRows: number;
+  importedCount: number;
+}
+
 // PUT /api/admin/foods/{foodId}/nutrients — body request
 export interface FoodNutrientFactInput {
   nutrientId: string;

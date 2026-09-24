@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label"
 import { unitSchema } from "@/schemas/nutrition.schema"
 import type { UnitInput } from "@/schemas/nutrition.schema"
 import { useCreateAdminUnit } from "@/features/admin-nutrition/adminNutrition.resource"
+import { getApiErrorMessage } from "@/hooks/userAPI"
 
 const EMPTY_FORM: UnitInput = { code: "", name: "", symbol: "" }
 
@@ -65,11 +66,11 @@ function UnitForm({ onDone, onCancel }: { onDone: () => void; onCancel: () => vo
       toast.success("Tạo đơn vị thành công")
       onDone()
     } catch (error) {
-      const err = error as { response?: { status?: number; data?: { message?: string } } }
+      const err = error as { response?: { status?: number } }
       if (err.response?.status === 409) {
         setErrors((prev) => ({ ...prev, code: "Mã đã tồn tại" }))
       }
-      toast.error(err.response?.data?.message ?? "Có lỗi xảy ra, vui lòng thử lại")
+      toast.error(getApiErrorMessage(error, "Có lỗi xảy ra, vui lòng thử lại"))
     }
   }
 

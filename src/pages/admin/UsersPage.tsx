@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/common/PageHeader"
 import { DataTablePagination } from "@/components/common/DataTablePagination"
 import { EmptyState, ErrorState } from "@/components/common/DataState"
 import { ConfirmDialog } from "@/components/common/ConfirmDialog"
+import { getApiErrorMessage } from "@/hooks/userAPI"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
@@ -115,11 +116,11 @@ export default function UsersPage() {
       toast.success("Cập nhật trạng thái thành công")
       setPendingStatusChange(null)
     } catch (error) {
-      const err = error as { response?: { status?: number; data?: { message?: string } } }
+      const err = error as { response?: { status?: number } }
       if (err.response?.status === 409) {
         toast.error("Không thể đổi trạng thái tài khoản ADMIN")
       } else {
-        toast.error(err.response?.data?.message ?? "Không thể cập nhật, vui lòng thử lại")
+        toast.error(getApiErrorMessage(error, "Không thể cập nhật, vui lòng thử lại"))
       }
       setPendingStatusChange(null)
     }

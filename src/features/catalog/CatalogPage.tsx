@@ -24,7 +24,9 @@ import { useDebounce } from "@/hooks/useDebounce"
 import type { CatalogItem } from "@/types/catalog.type"
 import type { CatalogResource } from "@/features/catalog/catalogResource"
 import { CatalogFormDialog } from "@/features/catalog/CatalogFormDialog"
-import { CatalogImportDialog } from "@/features/catalog/CatalogImportDialog"
+import { ExcelImportDialog } from "@/components/common/ExcelImportDialog"
+
+const CATALOG_IMPORT_COLUMNS = "code | name | description | iconName | iconFamily | displayOrder | color | isActive"
 
 interface CatalogPageProps {
   resource: CatalogResource
@@ -238,7 +240,13 @@ export function CatalogPage({ resource, title, description }: CatalogPageProps) 
         resource={resource}
         editingItem={editingItem}
       />
-      <CatalogImportDialog open={importOpen} onOpenChange={setImportOpen} resource={resource} />
+      <ExcelImportDialog
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        title="Import từ Excel"
+        requiredColumns={CATALOG_IMPORT_COLUMNS}
+        useImportMutation={resource.useImport}
+      />
       <ConfirmDialog
         open={Boolean(deletingItem)}
         onOpenChange={(open) => !open && setDeletingItem(null)}

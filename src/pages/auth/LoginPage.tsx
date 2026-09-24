@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label"
 import { loginSchema } from "@/schemas/login.schema"
 import type { LoginInput } from "@/schemas/login.schema"
 import { useLogin } from "@/features/auth/useLogin"
+import { getApiErrorMessage } from "@/hooks/userAPI"
 import { saveAccessToken } from "@/services/authentication.services"
 import { decodeAccessToken } from "@/utils/jwt"
 import { useAppDispatch } from "@/redux/hooks"
@@ -58,8 +59,7 @@ export default function LoginPage() {
       )
       navigate(ROUTE.ADMIN_DASHBOARD, { replace: true })
     } catch (error) {
-      const err = error as { response?: { data?: { message?: string } } }
-      toast.error(err.response?.data?.message ?? "Đăng nhập thất bại, vui lòng thử lại")
+      toast.error(getApiErrorMessage(error, "Đăng nhập thất bại, vui lòng thử lại"))
     }
   }
 

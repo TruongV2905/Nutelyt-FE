@@ -27,12 +27,9 @@ export function createCatalogResource({ basePath, queryKeyPrefix }: CatalogResou
     all: [queryKeyPrefix] as const,
     lists: () => [...keys.all, "list"] as const,
     list: (params: CatalogListParams) => [...keys.lists(), params] as const,
-    details: () => [...keys.all, "detail"] as const,
-    detail: (id: string) => [...keys.details(), id] as const,
   }
 
   const useList = createQueryHook<PageResponse<CatalogItem>>(keys.lists(), basePath)
-  const useDetail = createQueryHook<CatalogItem>(keys.details(), `${basePath}/:id`)
 
   const useCreate = createMutationHook<CatalogItem, CatalogItemRequest>({
     url: basePath,
@@ -61,11 +58,10 @@ export function createCatalogResource({ basePath, queryKeyPrefix }: CatalogResou
   const useImport = createMutationHook<CatalogImportResult, FormData>({
     url: `${basePath}/import`,
     method: "POST",
-    isMultipart: true,
     queryKeyToInvalidate: keys.lists(),
   })
 
-  return { keys, useList, useDetail, useCreate, useUpdate, useToggleStatus, useDelete, useImport }
+  return { keys, useList, useCreate, useUpdate, useToggleStatus, useDelete, useImport }
 }
 
 export type CatalogResource = ReturnType<typeof createCatalogResource>

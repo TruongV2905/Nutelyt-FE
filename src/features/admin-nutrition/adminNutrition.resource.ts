@@ -1,5 +1,11 @@
 import { createMutationHook, createQueryHook } from "@/hooks/userAPI"
-import type { NutrientItem, NutrientRequest, UnitItem, UnitRequest } from "@/types/nutrition.type"
+import type {
+  NutrientItem,
+  NutrientRequest,
+  NutritionImportResult,
+  UnitItem,
+  UnitRequest,
+} from "@/types/nutrition.type"
 
 export const adminNutritionKeys = {
   units: ["admin-nutrition", "units"] as const,
@@ -18,6 +24,12 @@ export const useCreateAdminUnit = createMutationHook<UnitItem, UnitRequest>({
   queryKeyToInvalidate: adminNutritionKeys.units,
 })
 
+export const useImportAdminUnits = createMutationHook<NutritionImportResult, FormData>({
+  url: "/api/admin/units/import",
+  method: "POST",
+  queryKeyToInvalidate: adminNutritionKeys.units,
+})
+
 // GET /api/admin/nutrients trả về List<NutrientResponse> thuần (không phân trang) -> generic là mảng
 export const useAdminNutrients = createQueryHook<NutrientItem[]>(
   adminNutritionKeys.nutrients,
@@ -26,6 +38,12 @@ export const useAdminNutrients = createQueryHook<NutrientItem[]>(
 
 export const useCreateAdminNutrient = createMutationHook<NutrientItem, NutrientRequest>({
   url: "/api/admin/nutrients",
+  method: "POST",
+  queryKeyToInvalidate: adminNutritionKeys.nutrients,
+})
+
+export const useImportAdminNutrients = createMutationHook<NutritionImportResult, FormData>({
+  url: "/api/admin/nutrients/import",
   method: "POST",
   queryKeyToInvalidate: adminNutritionKeys.nutrients,
 })
