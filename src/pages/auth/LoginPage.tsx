@@ -1,7 +1,8 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { toast } from "react-toastify"
-import { EyeIcon, EyeOffIcon, LoaderCircleIcon, LockIcon, MailIcon, ShieldCheckIcon } from "lucide-react"
+import { EyeIcon, EyeOffIcon, LoaderCircleIcon, LockIcon, MailIcon } from "lucide-react"
+import mascotIcon from "@/assests/linh-vat-robot-nutelyt.jpg"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -65,10 +66,12 @@ export default function LoginPage() {
 
   return (
     <Card className="border-border/60 gap-5 py-7 shadow-xl shadow-black/5">
-      <CardHeader className="items-center text-center">
-        <div className="mb-1 flex size-11 items-center justify-center rounded-full bg-accent text-accent-foreground">
-          <ShieldCheckIcon className="size-5" />
-        </div>
+      <CardHeader className="justify-items-center text-center">
+        <img
+          src={mascotIcon}
+          alt=""
+          className="mb-1 size-16 rounded-full object-cover shadow-md ring-4 ring-accent"
+        />
         <CardTitle className="text-xl">Đăng nhập quản trị</CardTitle>
         <CardDescription>Dành riêng cho tài khoản ADMIN của Nutelyt</CardDescription>
       </CardHeader>

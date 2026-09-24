@@ -144,7 +144,9 @@ function RecipeForm({ editingId, onDone, onCancel }: RecipeFormProps) {
 
   // Dữ liệu detail tải bất đồng bộ — điều chỉnh state ngay trong lúc render (thay vì
   // useEffect) khi tham chiếu response thay đổi, tránh vòng render thừa.
-  const [prevDetailData, setPrevDetailData] = useState(detailQuery.data)
+  // Khởi tạo là undefined (không lấy detailQuery.data ngay) để trường hợp query đã có
+  // sẵn trong cache (mở lại cùng 1 bản ghi) vẫn kích hoạt đồng bộ state form.
+  const [prevDetailData, setPrevDetailData] = useState<typeof detailQuery.data>(undefined)
   if (detailQuery.data !== prevDetailData) {
     setPrevDetailData(detailQuery.data)
     const recipe = detailQuery.data?.result

@@ -218,7 +218,7 @@ export default function UsersPage() {
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button
-                          variant="ghost"
+                          variant="outline"
                           size="sm"
                           disabled={user.role === "ADMIN"}
                         >

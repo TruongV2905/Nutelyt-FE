@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { CalendarDaysIcon, CalendarRangeIcon, ReceiptTextIcon, TrendingUpIcon } from "lucide-react"
 import { PageHeader } from "@/components/common/PageHeader"
+import mascotIcon from "@/assests/linh-vat-robot-nutelyt.jpg"
 import { StatCard } from "@/components/common/StatCard"
 import { RevenueTrendChart } from "@/components/common/RevenueTrendChart"
 import { Button } from "@/components/ui/button"
@@ -208,8 +209,9 @@ export default function DashboardPage() {
                   <p className="text-xs text-muted-foreground">({customResult.timezone})</p>
                 </div>
               </div>
-              <div className="rounded-lg border border-secondary/20 bg-secondary/5 px-4 py-3 text-xs text-muted-foreground">
-                📊 Dữ liệu cập nhật: {formatDateTimeVietnam(customResult.generatedAt)}
+              <div className="flex items-center gap-1.5 rounded-lg border border-secondary/20 bg-secondary/5 px-4 py-3 text-xs text-muted-foreground">
+                <img src={mascotIcon} alt="" className="size-4 shrink-0 rounded-full object-cover" />
+                Dữ liệu cập nhật: {formatDateTimeVietnam(customResult.generatedAt)}
               </div>
             </div>
           ) : null}
