@@ -1,3 +1,5 @@
+import { useRef, useState } from "react"
+import { createPortal } from "react-dom"
 import { LogOutIcon } from "lucide-react"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import {
@@ -32,6 +34,22 @@ export function SidebarUserCard({ isCollapsed }: SidebarUserCardProps) {
   const userName = extractUserName(userEmail)
   const userInitial = extractUserInitial(userEmail)
 
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const [tooltipPos, setTooltipPos] = useState<{ top: number; left: number } | null>(null)
+
+  // Cùng cách làm với SidebarMenuItem: render qua Portal + position: fixed để tooltip
+  // không bị cắt bởi overflow của sidebar, và bỏ `title` gốc của trình duyệt (từng đặt
+  // trên nút) vì nó chồng/che lên tooltip tùy chỉnh này.
+  function handleMouseEnter() {
+    const rect = triggerRef.current?.getBoundingClientRect()
+    if (!rect) return
+    setTooltipPos({ top: rect.top + rect.height / 2, left: rect.right + 12 })
+  }
+
+  function handleMouseLeave() {
+    setTooltipPos(null)
+  }
+
   const dropdownContent = (
     <>
       <DropdownMenuLabel className="flex flex-col gap-1.5">
@@ -51,35 +69,46 @@ export function SidebarUserCard({ isCollapsed }: SidebarUserCardProps) {
   )
 
   if (isCollapsed) {
+    const tooltip = tooltipPos
+      ? createPortal(
+          <div
+            role="tooltip"
+            style={{ position: "fixed", top: tooltipPos.top, left: tooltipPos.left, transform: "translateY(-50%)" }}
+            className="z-50 whitespace-nowrap rounded-lg bg-sidebar-accent px-3 py-2 text-xs text-sidebar-accent-foreground shadow-lg pointer-events-none"
+          >
+            <div className="font-semibold">{userName}</div>
+            <div className="text-sidebar-accent-foreground/80 text-xs">{userEmail}</div>
+          </div>,
+          document.body,
+        )
+      : null
+
     return (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button
+            ref={triggerRef}
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={handleMouseLeave}
             className={cn(
               "w-full flex justify-center items-center",
               "p-2 rounded-lg transition-all duration-200",
-              "hover:bg-sidebar-accent/40 group relative",
+              "hover:bg-sidebar-accent/40",
               "outline-none focus-visible:ring-2 focus-visible:ring-sidebar-primary/50"
             )}
             aria-label={`User menu: ${userName}`}
-            title={userEmail}
           >
             <Avatar className="size-9 border-2 border-sidebar-primary flex-shrink-0">
               <AvatarFallback className="bg-sidebar-primary text-sidebar-primary-foreground font-semibold">
                 {userInitial}
               </AvatarFallback>
             </Avatar>
-
-            {/* Hover tooltip */}
-            <div className="absolute bottom-full mb-3 left-1/2 -translate-x-1/2 hidden group-hover:block bg-sidebar-accent text-sidebar-accent-foreground px-3 py-2 rounded-lg text-xs whitespace-nowrap z-50 shadow-lg pointer-events-none">
-              <div className="font-semibold">{userName}</div>
-              <div className="text-sidebar-accent-foreground/80 text-xs">{userEmail}</div>
-            </div>
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-52">
           {dropdownContent}
         </DropdownMenuContent>
+        {tooltip}
       </DropdownMenu>
     )
   }
