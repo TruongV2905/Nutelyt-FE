@@ -14,6 +14,7 @@ import AllergiesPage from "@/pages/admin/AllergiesPage"
 import FoodsPage from "@/pages/admin/FoodsPage"
 import RecipesPage from "@/pages/admin/RecipesPage"
 import NutritionPage from "@/pages/admin/NutritionPage"
+import NutrientRulesPage from "@/pages/admin/NutrientRulesPage"
 import ForbiddenPage from "@/pages/ForbiddenPage"
 import NotFoundPage from "@/pages/NotFoundPage"
 
@@ -41,6 +42,7 @@ export const router = createBrowserRouter([
           { path: ROUTE.ADMIN_FOODS, element: <FoodsPage /> },
           { path: ROUTE.ADMIN_RECIPES, element: <RecipesPage /> },
           { path: ROUTE.ADMIN_NUTRITION, element: <NutritionPage /> },
+          { path: ROUTE.ADMIN_NUTRIENT_RULES, element: <NutrientRulesPage /> },
         ],
       },
     ],

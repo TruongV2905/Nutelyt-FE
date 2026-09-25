@@ -42,3 +42,46 @@ export interface FoodNutrientFactInput {
 export interface FoodNutrientsRequest {
   nutrients: FoodNutrientFactInput[]; // tối đa 100; mảng rỗng = xóa hết facts
 }
+
+export type RuleComparison = "ABOVE" | "BELOW";
+
+// GET /api/admin/nutrient-rules -> result.data[], GET .../{id}, POST, PUT -> result
+export interface NutrientRuleResponse {
+  id: string;
+  code: string;
+  nutrientCode: string;
+  unit: string;
+  comparison: RuleComparison;
+  referencePerMeal: number;
+  conditionCodes: string[];
+  goalCodes: string[];
+  penalty: number;
+  reference: string;
+}
+
+// Body cho POST /api/admin/nutrient-rules, PUT /api/admin/nutrient-rules/{id}
+export interface NutrientRuleRequest {
+  code: string;
+  nutrientCode: string;
+  unit: string;
+  comparison?: RuleComparison; // mặc định ABOVE
+  referencePerMeal: number;
+  conditionCodes?: string[]; // mặc định []
+  goalCodes?: string[]; // mặc định []
+  penalty?: number; // mặc định 15
+  reference: string;
+}
+
+// Query params cho GET /api/admin/nutrient-rules
+export interface NutrientRuleSearchParams {
+  page?: number;
+  size?: number;
+  sortBy?: "code" | "nutrientCode" | "unit" | "comparison" | "referencePerMeal" | "penalty";
+  direction?: "ASC" | "DESC";
+}
+
+// POST /api/admin/nutrient-rules/import
+export interface NutrientRuleImportResult {
+  totalRows: number;
+  importedCount: number;
+}

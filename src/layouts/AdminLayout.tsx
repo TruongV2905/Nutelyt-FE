@@ -14,6 +14,7 @@ const PAGE_TITLE: Record<string, string> = {
   [ROUTE.ADMIN_FOODS]: "Thực phẩm",
   [ROUTE.ADMIN_RECIPES]: "Công thức",
   [ROUTE.ADMIN_NUTRITION]: "Dinh dưỡng",
+  [ROUTE.ADMIN_NUTRIENT_RULES]: "Quy tắc dinh dưỡng",
 }
 
 export default function AdminLayout() {

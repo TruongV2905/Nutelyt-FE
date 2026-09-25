@@ -12,6 +12,7 @@ export const ROUTE = {
   ADMIN_FOODS: "/admin/foods",
   ADMIN_RECIPES: "/admin/recipes",
   ADMIN_NUTRITION: "/admin/nutrition",
+  ADMIN_NUTRIENT_RULES: "/admin/nutrient-rules",
 
   FORBIDDEN: "/403",
   NOT_FOUND: "/404",
