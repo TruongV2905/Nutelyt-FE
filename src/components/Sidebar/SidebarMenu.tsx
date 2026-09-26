@@ -10,6 +10,7 @@ import {
   BookOpenIcon,
   FlaskConicalIcon,
   ScaleIcon,
+  AtomIcon,
 } from "lucide-react"
 import { SidebarMenuItem } from "./SidebarMenuItem"
 import { useState } from "react"
@@ -68,7 +69,7 @@ const MENU_ITEMS: MenuItem[] = [
     label: "Dinh dưỡng",
     icon: FlaskConicalIcon,
     submenu: [
-      { id: "nutrition-catalog", label: "Đơn vị & chất", icon: FlaskConicalIcon, href: ROUTE.ADMIN_NUTRITION },
+      { id: "nutrition-catalog", label: "Đơn vị & chất", icon: AtomIcon, href: ROUTE.ADMIN_NUTRITION },
       { id: "nutrient-rules", label: "Quy tắc dinh dưỡng", icon: ScaleIcon, href: ROUTE.ADMIN_NUTRIENT_RULES },
     ],
   },
