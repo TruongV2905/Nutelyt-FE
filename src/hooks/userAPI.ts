@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { AxiosError } from "axios";
+import axios, { AxiosError } from "axios";
 import type { AxiosRequestConfig } from "axios";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
@@ -12,13 +12,31 @@ import type {
 import api from "../configs/api";
 import type { APIResponse, PageResponse } from "@/types/common.starter";
 
-type ApiError = AxiosError<APIResponse<null>>;
+// result is `unknown` because the BE puts field-level validation errors here
+// (e.g. ["code: Invalid data"]) instead of in `message` — see getApiErrorMessage.
+export type ApiError = AxiosError<APIResponse<unknown>>;
 type MutationMethod = "POST" | "PUT" | "PATCH" | "DELETE";
 type Params = Record<string, any>;
 type MutationPayload<TVariables> = {
   pathParams?: Params;
   data?: TVariables;
 };
+
+// The BE's GlobalExceptionHandler puts field-validation errors (e.g. from
+// @Valid) in `result` as a string[] and leaves `message` generic ("Validation
+// error"); business errors (GlobalException) put the real message in
+// `message` with `result` empty. Prefer the field errors when present.
+export function getApiErrorMessage(error: unknown, fallback: string): string {
+  if (!axios.isAxiosError(error)) return fallback;
+
+  const data = error.response?.data as APIResponse<unknown> | undefined;
+  const result = data?.result;
+  if (Array.isArray(result) && result.length > 0 && result.every((item) => typeof item === "string")) {
+    return result.join("; ");
+  }
+
+  return data?.message || fallback;
+}
 
 const toQueryKey = (key: string | QueryKey): QueryKey => {
   return Array.isArray(key) ? key : [key];
@@ -78,6 +96,7 @@ export const createQueryHook = <TData = unknown>(
             result: data.result,
             message: data.message,
             code: data.code,
+            success: data.success,
           };
         },
 
@@ -94,7 +113,6 @@ type CreateMutationHookConfig<TResponse, TVariables> = {
   url: string;
   method?: MutationMethod;
   queryKeyToInvalidate?: string | QueryKey | Array<string | QueryKey>;
-  isMultipart?: boolean;
   options?: Omit<
     UseMutationOptions<
       APIResponse<TResponse>,
@@ -106,11 +124,14 @@ type CreateMutationHookConfig<TResponse, TVariables> = {
   >;
 };
 
+export type MutationHook<TResponse, TVariables> = ReturnType<
+  typeof createMutationHook<TResponse, TVariables>
+>;
+
 export const createMutationHook = <TResponse = unknown, TVariables = unknown>({
   url,
   method = "POST",
   queryKeyToInvalidate,
-  isMultipart = false,
   options,
 }: CreateMutationHookConfig<TResponse, TVariables>) => {
   return function useCustomMutation() {
@@ -132,15 +153,13 @@ export const createMutationHook = <TResponse = unknown, TVariables = unknown>({
           data,
           params: remainingParams,
         };
-        if (isMultipart && config.headers) {
-          delete config.headers["Content-Type"];
-        }
         const res = await api<APIResponse<TResponse>>(config);
 
         return {
           result: res.data.result,
           message: res.data.message,
           code: res.data.code,
+          success: res.data.success,
         };
       },
 
@@ -174,46 +193,6 @@ export const createMutationHook = <TResponse = unknown, TVariables = unknown>({
     });
   };
 };
-
-export const createPostQueryHook = <TData = unknown, TVariables = unknown>(
-  queryKey: string | QueryKey,
-  url: string,
-) => {
-  return function useCustomPostQuery(
-    body: TVariables,
-    options?: Omit<
-      UseQueryOptions<
-        APIResponse<TData>,
-        ApiError,
-        APIResponse<TData>,
-        QueryKey
-      >,
-      "queryKey" | "queryFn"
-    >,
-  ) {
-    const baseKey = toQueryKey(queryKey);
-
-    return useQuery<APIResponse<TData>, ApiError, APIResponse<TData>, QueryKey>(
-      {
-        queryKey: [...baseKey, body],
-
-        queryFn: async () => {
-          const res = await api.post<APIResponse<TData>>(url, body);
-
-          return {
-            result: res.data.result,
-            message: res.data.message,
-            code: res.data.code,
-          };
-        },
-
-        retry: 0,
-        ...options,
-      },
-    );
-  };
-};
-
 
 export const createInfiniteQueryHook = <TItem = unknown>(
   queryKey: string | QueryKey,
@@ -293,6 +272,7 @@ export const createInfiniteQueryHook = <TItem = unknown>(
           result: data.result,
           message: data.message,
           code: data.code,
+          success: data.success,
         };
       },
 
@@ -313,27 +293,3 @@ export const createInfiniteQueryHook = <TItem = unknown>(
     });
   };
 };
-
-
-//Cách sử dụng:
-// export const useGetUsers = createQueryHook<UserResponse[]>(
-//   ["users"],
-//   "/users"
-// );
-
-// 1. Tạo hook GET có danh sách
-// const { data, isLoading, error } = useGetUsers();
-
-// 2. Tạo hook GET có query params
-// const { data } = useGetUsers({
-//   page: 1,
-//   size: 10,
-//   keyword: "quang",
-// });
-
-//3. Tạo hook GET detail có path param
-
-// export const useGetUserById = createQueryHook<UserResponse>(
-//   ["users", "detail"],
-//   "/users/:id"
-// );

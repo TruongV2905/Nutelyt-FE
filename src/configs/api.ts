@@ -1,4 +1,5 @@
 import axios from "axios";
+import { ROUTE } from "@/models/routePath";
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
@@ -16,4 +17,22 @@ api.interceptors.request.use(
         return Promise.reject(error);
     }
 )
+
+api.interceptors.response.use(
+    function (response) {
+        return response;
+    },
+    function (error) {
+        if (
+            axios.isAxiosError(error) &&
+            error.response?.status === 401 &&
+            window.location.pathname !== ROUTE.LOGIN
+        ) {
+            localStorage.removeItem("accessToken");
+            window.location.assign(ROUTE.LOGIN);
+        }
+        return Promise.reject(error);
+    },
+)
+
 export default api;

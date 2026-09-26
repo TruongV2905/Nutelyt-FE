@@ -1,5 +1,6 @@
 export type APIResponse<T> = {
   code: number;
+  success: boolean;
   message: string;
   result: T;
 };

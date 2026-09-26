@@ -7,14 +7,18 @@ import { ToastContainer } from "react-toastify";
 import { persistor, store } from "@/redux/store";
 import { router } from "@/configs/router";
 import { queryClient } from "@/configs/queryclient";
+import { LoadingSpinner } from "@/components/common/LoadingSpinner";
+import { AuthInitializer } from "@/components/common/AuthInitializer";
 
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <Provider store={store}>
-        <PersistGate loading={null} persistor={persistor}>
-          <RouterProvider router={router} />
-          <ToastContainer />
+        <PersistGate loading={<LoadingSpinner />} persistor={persistor}>
+          <AuthInitializer>
+            <RouterProvider router={router} />
+            <ToastContainer />
+          </AuthInitializer>
         </PersistGate>
       </Provider>
     </QueryClientProvider>
