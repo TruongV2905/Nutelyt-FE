@@ -57,8 +57,9 @@ export function useAdminRevenueOrdersBreakdown(
         { params: { ...cleanParams, page: 0 } },
       )
       const firstPage = firstRes.data.result
-      const orders = [...firstPage.data]
-      const totalPages = Math.min(firstPage.metadata.totalPages, MAX_BREAKDOWN_PAGES)
+      const orders = [...(firstPage?.data ?? [])]
+      const totalPagesCount = firstPage?.metadata?.totalPages ?? 0
+      const totalPages = Math.min(totalPagesCount, MAX_BREAKDOWN_PAGES)
 
       if (totalPages > 1) {
         const restResponses = await Promise.all(
@@ -70,14 +71,14 @@ export function useAdminRevenueOrdersBreakdown(
           ),
         )
         for (const res of restResponses) {
-          orders.push(...res.data.result.data)
+          orders.push(...(res.data.result?.data ?? []))
         }
       }
 
       return {
         orders,
-        totalElements: firstPage.metadata.totalElements,
-        isTruncated: firstPage.metadata.totalPages > MAX_BREAKDOWN_PAGES,
+        totalElements: firstPage?.metadata?.totalElements ?? orders.length,
+        isTruncated: totalPagesCount > MAX_BREAKDOWN_PAGES,
       }
     },
     staleTime: 60 * 1000,

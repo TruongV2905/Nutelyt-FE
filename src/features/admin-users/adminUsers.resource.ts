@@ -46,7 +46,7 @@ export function useAdminUserKpiCounts() {
         const { data } = await api.get<APIResponse<PageResponse<AdminUser>>>("/api/admin/users", {
           params,
         })
-        return data.result.metadata.totalElements
+        return data.result?.metadata?.totalElements ?? 0
       },
       staleTime: 60 * 1000,
       retry: 0,

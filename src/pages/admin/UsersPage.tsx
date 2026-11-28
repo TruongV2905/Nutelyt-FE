@@ -106,8 +106,8 @@ export default function UsersPage() {
 
   const updateStatusMutation = useUpdateAdminUserStatus()
 
-  const users = listQuery.data?.result.data ?? []
-  const metadata = listQuery.data?.result.metadata
+  const users = listQuery.data?.result?.data ?? []
+  const metadata = listQuery.data?.result?.metadata
 
   async function confirmStatusChange() {
     if (!pendingStatusChange) return

@@ -75,7 +75,7 @@ export function DonutChart({
         <CardTitle className="text-base font-bold">{title}</CardTitle>
         {description && <CardDescription>{description}</CardDescription>}
       </CardHeader>
-      <CardContent className="pt-6">
+      <CardContent className="@container pt-6">
         {loading ? (
           <div className="flex h-52 items-center justify-center">
             <p className="text-sm text-muted-foreground">Đang tải dữ liệu...</p>
@@ -85,7 +85,7 @@ export function DonutChart({
             <p className="text-sm text-muted-foreground">{emptyText}</p>
           </div>
         ) : (
-          <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center">
+          <div className="flex flex-col items-center gap-6 @[420px]:flex-row @[420px]:items-center">
             <div className="relative shrink-0">
               <svg
                 width={SIZE}

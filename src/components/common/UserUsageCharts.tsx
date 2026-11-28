@@ -45,6 +45,12 @@ function formatCompactCount(value: number) {
   return String(Math.round(value))
 }
 
+function getNiceMax(rawMax: number) {
+  if (rawMax <= 4) return 4
+  if (rawMax <= 8) return 8
+  return Math.ceil(rawMax / 4) * 4
+}
+
 interface StackedPoint {
   key: string
   label: string
@@ -81,7 +87,7 @@ function StackedActivityBarChart({
   const innerHeight = height - padTop - padBottom
 
   const maxTotal = useMemo(
-    () => Math.max(...points.map((p) => p.totalActivities), 1),
+    () => getNiceMax(Math.max(...points.map((p) => p.totalActivities ?? 0), 0)),
     [points],
   )
   const hasAnyActivity = useMemo(
@@ -168,7 +174,7 @@ function StackedActivityBarChart({
                       opacity={isHovered ? 0.05 : 0}
                     />
                     {FEATURE_SERIES.map((series) => {
-                      const val = point[series.key]
+                      const val = point[series.key] ?? 0
                       if (val <= 0) return null
                       const segH = (val / maxTotal) * innerHeight
                       const segY = currentBottomY - segH
@@ -241,11 +247,11 @@ function AiUsageDualAxisChart({ dailySeries }: { dailySeries: DailyUsagePoint[] 
   const innerHeight = height - padTop - padBottom
 
   const maxGenerations = useMemo(
-    () => Math.max(...dailySeries.map((d) => d.aiGenerations), 1),
+    () => getNiceMax(Math.max(...dailySeries.map((d) => d.aiGenerations ?? 0), 0)),
     [dailySeries],
   )
   const maxTokens = useMemo(
-    () => Math.max(...dailySeries.map((d) => d.aiTokens), 1),
+    () => getNiceMax(Math.max(...dailySeries.map((d) => d.aiTokens ?? 0), 0)),
     [dailySeries],
   )
   const hasAnyAi = useMemo(
@@ -458,7 +464,13 @@ function HourlyActivityChart({ hourlySeries }: { hourlySeries: HourlyUsagePoint[
   const innerHeight = height - padTop - padBottom
 
   const maxVal = useMemo(
-    () => Math.max(...hourlySeries.map((h) => Math.max(h.totalActivities, h.chatMessages)), 1),
+    () =>
+      getNiceMax(
+        Math.max(
+          ...hourlySeries.map((h) => Math.max(h.totalActivities ?? 0, h.chatMessages ?? 0)),
+          0,
+        ),
+      ),
     [hourlySeries],
   )
   const hasAny = useMemo(
@@ -625,54 +637,54 @@ interface UserUsageChartsProps {
 export function UserUsageCharts({ usageChart }: UserUsageChartsProps) {
   const dailyPoints: StackedPoint[] = useMemo(
     () =>
-      usageChart.dailySeries.map((d) => ({
+      (usageChart.dailySeries ?? []).map((d) => ({
         key: d.date,
         label: d.label,
         tooltipTitle: `${d.date} (${DAY_OF_WEEK_VI[d.dayOfWeek] ?? d.dayOfWeek})`,
-        chatMessages: d.chatMessages,
-        mealLogs: d.mealLogs,
-        foodAnalyses: d.foodAnalyses,
-        recipeAdjustments: d.recipeAdjustments,
-        totalActivities: d.totalActivities,
+        chatMessages: d.chatMessages ?? 0,
+        mealLogs: d.mealLogs ?? 0,
+        foodAnalyses: d.foodAnalyses ?? 0,
+        recipeAdjustments: d.recipeAdjustments ?? 0,
+        totalActivities: d.totalActivities ?? 0,
       })),
     [usageChart.dailySeries],
   )
 
   const weekdayPoints: StackedPoint[] = useMemo(
     () =>
-      usageChart.weekdaySeries.map((w: WeekdayUsagePoint) => ({
+      (usageChart.weekdaySeries ?? []).map((w: WeekdayUsagePoint) => ({
         key: w.dayOfWeek,
         label: w.label,
         tooltipTitle: DAY_OF_WEEK_VI[w.dayOfWeek] ?? w.label,
-        chatMessages: w.chatMessages,
-        mealLogs: w.mealLogs,
-        foodAnalyses: w.foodAnalyses,
-        recipeAdjustments: w.recipeAdjustments,
-        totalActivities: w.totalActivities,
+        chatMessages: w.chatMessages ?? 0,
+        mealLogs: w.mealLogs ?? 0,
+        foodAnalyses: w.foodAnalyses ?? 0,
+        recipeAdjustments: w.recipeAdjustments ?? 0,
+        totalActivities: w.totalActivities ?? 0,
       })),
     [usageChart.weekdaySeries],
   )
 
   const featureSegments: DonutSegment[] = useMemo(
     () =>
-      usageChart.featureBreakdown.map((f) => ({
+      (usageChart.featureBreakdown ?? []).map((f) => ({
         key: f.feature,
         label: f.label,
-        value: f.count,
-        percentage: f.percentage,
+        value: f.count ?? 0,
+        percentage: f.percentage ?? 0,
         color: FEATURE_COLOR_MAP[f.feature] ?? "#64748b",
       })),
     [usageChart.featureBreakdown],
   )
 
   const totalFeatureCount = useMemo(
-    () => usageChart.featureBreakdown.reduce((sum, item) => sum + item.count, 0),
+    () => (usageChart.featureBreakdown ?? []).reduce((sum, item) => sum + (item.count ?? 0), 0),
     [usageChart.featureBreakdown],
   )
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         <StackedActivityBarChart
           title={`Tần suất hoạt động theo ngày (${usageChart.windowDays} ngày)`}
           description={`${usageChart.fromDate} → ${usageChart.toDate} (${usageChart.timezone})`}
@@ -680,10 +692,10 @@ export function UserUsageCharts({ usageChart }: UserUsageChartsProps) {
           maxVisibleLabels={10}
         />
 
-        <AiUsageDualAxisChart dailySeries={usageChart.dailySeries} />
+        <AiUsageDualAxisChart dailySeries={usageChart.dailySeries ?? []} />
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
         <StackedActivityBarChart
           title="Thói quen theo thứ trong tuần"
           description="Tổng hợp hoạt động từ Thứ 2 đến Chủ nhật"
@@ -691,7 +703,7 @@ export function UserUsageCharts({ usageChart }: UserUsageChartsProps) {
           maxVisibleLabels={7}
         />
 
-        <HourlyActivityChart hourlySeries={usageChart.hourlySeries} />
+        <HourlyActivityChart hourlySeries={usageChart.hourlySeries ?? []} />
 
         <DonutChart
           title="Tỷ trọng sử dụng tính năng"
@@ -700,6 +712,7 @@ export function UserUsageCharts({ usageChart }: UserUsageChartsProps) {
           centerLabel="Hoạt động"
           centerValue={totalFeatureCount.toLocaleString("vi-VN")}
           emptyText="Chưa có dữ liệu"
+          className="lg:col-span-2 2xl:col-span-1"
         />
       </div>
     </div>

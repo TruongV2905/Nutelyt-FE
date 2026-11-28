@@ -58,9 +58,13 @@ export default function AdminLayout() {
   }
 
 
-  const pageTitle = location.pathname.startsWith(`${ROUTE.ADMIN_USERS}/`)
+  const isUserDetail = location.pathname.startsWith(`${ROUTE.ADMIN_USERS}/`)
+  const pageTitle = isUserDetail
     ? "Chi tiết người dùng"
     : PAGE_TITLE[location.pathname] ?? "Nutelyt Admin"
+  const PageIcon = isUserDetail
+    ? UsersIcon
+    : PAGE_ICON[location.pathname] ?? LayoutDashboardIcon
 
 
   return (

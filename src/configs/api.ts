@@ -1,8 +1,10 @@
 import axios from "axios";
 import { ROUTE } from "@/models/routePath";
 
+const apiBaseUrl = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, "");
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL: apiBaseUrl,
   headers: {
     "ngrok-skip-browser-warning": "true",
   },

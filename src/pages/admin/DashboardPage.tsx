@@ -123,11 +123,11 @@ export default function DashboardPage() {
     { enabled: activeTab === "user-usage" },
   )
 
-  const pickerUsers = userPickerQuery.data?.result.data ?? []
+  const pickerUsers = userPickerQuery.data?.result?.data ?? []
   const effectiveUserId =
     selectedUserId && pickerUsers.some((u) => u.id === selectedUserId)
       ? selectedUserId
-      : selectedUserId || pickerUsers[0]?.id || ""
+      : pickerUsers[0]?.id ?? ""
 
   return (
     <div className="space-y-6">
@@ -172,24 +172,36 @@ export default function DashboardPage() {
           <div className="grid gap-4 sm:grid-cols-3">
             <StatCard
               label={PERIOD_LABEL.DAY}
-              value={formatMoney(dayQuery.data?.result.totalRevenue)}
-              hint={dayQuery.data ? `${dayQuery.data.result.paidOrders} đơn đã thanh toán` : undefined}
+              value={formatMoney(dayQuery.data?.result?.totalRevenue)}
+              hint={
+                dayQuery.data?.result
+                  ? `${dayQuery.data.result.paidOrders} đơn đã thanh toán`
+                  : undefined
+              }
               icon={CalendarDaysIcon}
               loading={dayQuery.isLoading}
               accent="primary"
             />
             <StatCard
               label={PERIOD_LABEL.MONTH}
-              value={formatMoney(monthQuery.data?.result.totalRevenue)}
-              hint={monthQuery.data ? `${monthQuery.data.result.paidOrders} đơn đã thanh toán` : undefined}
+              value={formatMoney(monthQuery.data?.result?.totalRevenue)}
+              hint={
+                monthQuery.data?.result
+                  ? `${monthQuery.data.result.paidOrders} đơn đã thanh toán`
+                  : undefined
+              }
               icon={TrendingUpIcon}
               loading={monthQuery.isLoading}
               accent="info"
             />
             <StatCard
               label={PERIOD_LABEL.YEAR}
-              value={formatMoney(yearQuery.data?.result.totalRevenue)}
-              hint={yearQuery.data ? `${yearQuery.data.result.paidOrders} đơn đã thanh toán` : undefined}
+              value={formatMoney(yearQuery.data?.result?.totalRevenue)}
+              hint={
+                yearQuery.data?.result
+                  ? `${yearQuery.data.result.paidOrders} đơn đã thanh toán`
+                  : undefined
+              }
               icon={ReceiptTextIcon}
               loading={yearQuery.isLoading}
               accent="success"
@@ -364,7 +376,7 @@ export default function DashboardPage() {
                   <Skeleton className="h-9 w-full sm:w-80" />
                 ) : (
                   <Select
-                    value={effectiveUserId}
+                    value={effectiveUserId || undefined}
                     onValueChange={(value) => setSelectedUserId(value)}
                     disabled={pickerUsers.length === 0}
                   >

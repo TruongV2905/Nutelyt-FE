@@ -123,8 +123,8 @@ export function RevenueOrdersSection() {
     ...(debouncedSearch ? { search: debouncedSearch } : {}),
   })
 
-  const orders = ordersQuery.data?.result.data ?? []
-  const metadata = ordersQuery.data?.result.metadata
+  const orders = ordersQuery.data?.result?.data ?? []
+  const metadata = ordersQuery.data?.result?.metadata
 
   // Donut Chart tỷ trọng gói Premium (gom theo planCode)
   const planSegments: DonutSegment[] = useMemo(() => {
@@ -156,7 +156,10 @@ export function RevenueOrdersSection() {
 
     const byDate = new Map<string, { totalRevenue: number; paidOrders: number }>()
     for (const order of summaryOrders) {
-      const vnDate = vnDateFormatter.format(new Date(order.paidAt))
+      if (!order.paidAt) continue
+      const parsed = new Date(order.paidAt)
+      if (Number.isNaN(parsed.getTime())) continue
+      const vnDate = vnDateFormatter.format(parsed)
       const prev = byDate.get(vnDate) ?? { totalRevenue: 0, paidOrders: 0 }
       byDate.set(vnDate, {
         totalRevenue: prev.totalRevenue + order.amount,
@@ -216,7 +219,7 @@ export function RevenueOrdersSection() {
               value={planCode}
               onValueChange={(v) => setPlanCode(v as typeof planCode)}
             >
-              <SelectTrigger>
+              <SelectTrigger className="w-full">
                 <SelectValue placeholder="Gói Premium" />
               </SelectTrigger>
               <SelectContent>
@@ -230,7 +233,7 @@ export function RevenueOrdersSection() {
               value={period}
               onValueChange={(v) => handlePeriodChange(v as typeof period)}
             >
-              <SelectTrigger>
+              <SelectTrigger className="w-full">
                 <SelectValue placeholder="Kỳ lọc" />
               </SelectTrigger>
               <SelectContent>
@@ -258,7 +261,7 @@ export function RevenueOrdersSection() {
                 value={sortBy}
                 onValueChange={(v) => setSortBy(v as RevenueOrderSortBy)}
               >
-                <SelectTrigger className="flex-1">
+                <SelectTrigger className="w-full flex-1">
                   <SelectValue placeholder="Sắp xếp" />
                 </SelectTrigger>
                 <SelectContent>

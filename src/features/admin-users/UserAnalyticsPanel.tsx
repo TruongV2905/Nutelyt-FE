@@ -192,29 +192,29 @@ export function UserAnalyticsPanel({
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label={`Gói ${PLAN_LABEL[membership.currentPlan]}`}
-          value={formatMoney(membership.totalSpentVnd)}
-          hint={`${membership.totalPaidOrders} đơn PAID · Giới hạn ${membership.dailyAiLimit} AI/ngày`}
+          value={formatMoney(membership.totalSpentVnd ?? 0)}
+          hint={`${membership.totalPaidOrders ?? 0} đơn PAID · Giới hạn ${membership.dailyAiLimit ?? 0} AI/ngày`}
           icon={CrownIcon}
           accent="warning"
         />
         <StatCard
           label={`Hoạt động (${appUsage.windowDays} ngày)`}
-          value={appUsage.totalActivitiesInWindow.toLocaleString("vi-VN")}
-          hint={`${appUsage.activeDaysInWindow}/${appUsage.windowDays} ngày active · TB ${appUsage.averageActivitiesPerActiveDay.toFixed(1)}/ngày`}
+          value={(appUsage.totalActivitiesInWindow ?? 0).toLocaleString("vi-VN")}
+          hint={`${appUsage.activeDaysInWindow ?? 0}/${appUsage.windowDays} ngày active · TB ${(appUsage.averageActivitiesPerActiveDay ?? 0).toFixed(1)}/ngày`}
           icon={ActivityIcon}
           accent="primary"
         />
         <StatCard
           label="AI Chat & Hội thoại"
-          value={aiChatUsage.userMessagesInWindow.toLocaleString("vi-VN")}
-          hint={`Hôm nay: ${aiChatUsage.userMessagesToday} · ${aiChatUsage.conversationsInWindow}/${aiChatUsage.totalConversations} hội thoại`}
+          value={(aiChatUsage.userMessagesInWindow ?? 0).toLocaleString("vi-VN")}
+          hint={`Hôm nay: ${aiChatUsage.userMessagesToday ?? 0} · ${aiChatUsage.conversationsInWindow ?? 0}/${aiChatUsage.totalConversations ?? 0} hội thoại`}
           icon={MessageSquareTextIcon}
           accent="info"
         />
         <StatCard
           label="AI Generations & Tokens"
-          value={aiChatUsage.aiTokensInWindow.toLocaleString("vi-VN")}
-          hint={`${aiChatUsage.aiGenerationsInWindow} lượt trong kỳ · Tổng ${aiChatUsage.totalAiTokens.toLocaleString("vi-VN")} tokens`}
+          value={(aiChatUsage.aiTokensInWindow ?? 0).toLocaleString("vi-VN")}
+          hint={`${aiChatUsage.aiGenerationsInWindow ?? 0} lượt trong kỳ · Tổng ${(aiChatUsage.totalAiTokens ?? 0).toLocaleString("vi-VN")} tokens`}
           icon={BotIcon}
           accent="success"
         />
@@ -236,7 +236,7 @@ export function UserAnalyticsPanel({
             </div>
             <div className="flex justify-between gap-2">
               <span className="text-muted-foreground">Hạn mức AI/ngày</span>
-              <span className="font-semibold text-foreground">{membership.dailyAiLimit} lượt</span>
+              <span className="font-semibold text-foreground">{membership.dailyAiLimit ?? 0} lượt</span>
             </div>
             <div className="flex justify-between gap-2">
               <span className="text-muted-foreground">Bắt đầu gói</span>
@@ -253,7 +253,7 @@ export function UserAnalyticsPanel({
             <div className="flex justify-between gap-2 border-t border-border/50 pt-2">
               <span className="text-muted-foreground">Tổng đơn / Tổng chi</span>
               <span className="font-semibold text-primary">
-                {membership.totalPaidOrders} đơn · {formatMoney(membership.totalSpentVnd)}
+                {membership.totalPaidOrders ?? 0} đơn · {formatMoney(membership.totalSpentVnd ?? 0)}
               </span>
             </div>
           </CardContent>
@@ -270,25 +270,25 @@ export function UserAnalyticsPanel({
             <div className="flex justify-between gap-2">
               <span className="text-muted-foreground">7 ngày gần nhất</span>
               <span className="font-semibold text-foreground">
-                {appUsage.activeDaysLast7Days} ngày hoạt động · TB {appUsage.averageActiveDaysPerWeek.toFixed(1)} ngày/tuần
+                {appUsage.activeDaysLast7Days ?? 0} ngày hoạt động · TB {(appUsage.averageActiveDaysPerWeek ?? 0).toFixed(1)} ngày/tuần
               </span>
             </div>
             <div className="flex justify-between gap-2">
               <span className="text-muted-foreground">Nhật ký bữa ăn</span>
               <span className="font-semibold text-foreground">
-                {appUsage.mealLogsInWindow} trong kỳ (tổng {appUsage.totalMealLogs})
+                {appUsage.mealLogsInWindow ?? 0} trong kỳ (tổng {appUsage.totalMealLogs ?? 0})
               </span>
             </div>
             <div className="flex justify-between gap-2">
               <span className="text-muted-foreground">Phân tích món ăn</span>
               <span className="font-semibold text-foreground">
-                {appUsage.foodAnalysesInWindow} trong kỳ (tổng {appUsage.totalFoodAnalyses})
+                {appUsage.foodAnalysesInWindow ?? 0} trong kỳ (tổng {appUsage.totalFoodAnalyses ?? 0})
               </span>
             </div>
             <div className="flex justify-between gap-2">
               <span className="text-muted-foreground">Điều chỉnh công thức</span>
               <span className="font-semibold text-foreground">
-                {appUsage.recipeAdjustmentsInWindow} trong kỳ (tổng {appUsage.totalRecipeAdjustments})
+                {appUsage.recipeAdjustmentsInWindow ?? 0} trong kỳ (tổng {appUsage.totalRecipeAdjustments ?? 0})
               </span>
             </div>
             <div className="flex justify-between gap-2 border-t border-border/50 pt-2">
@@ -313,26 +313,26 @@ export function UserAnalyticsPanel({
             <div className="flex justify-between gap-2">
               <span className="text-muted-foreground">Tin nhắn user / Assistant</span>
               <span className="font-semibold text-foreground">
-                {aiChatUsage.totalUserMessages} / {aiChatUsage.totalAssistantMessages}
+                {aiChatUsage.totalUserMessages ?? 0} / {aiChatUsage.totalAssistantMessages ?? 0}
               </span>
             </div>
             <div className="flex justify-between gap-2">
               <span className="text-muted-foreground">Số ngày chat trong kỳ</span>
               <span className="font-semibold text-foreground">
-                {aiChatUsage.chatActiveDaysInWindow} ngày (TB {aiChatUsage.averageUserMessagesPerChatDay.toFixed(1)} tin/ngày)
+                {aiChatUsage.chatActiveDaysInWindow ?? 0} ngày (TB {(aiChatUsage.averageUserMessagesPerChatDay ?? 0).toFixed(1)} tin/ngày)
               </span>
             </div>
             <div className="flex justify-between gap-2">
               <span className="text-muted-foreground">Lượt AI generation</span>
               <span className="font-semibold text-foreground">
-                {aiChatUsage.aiGenerationsInWindow} trong kỳ (tổng {aiChatUsage.totalAiGenerations})
+                {aiChatUsage.aiGenerationsInWindow ?? 0} trong kỳ (tổng {aiChatUsage.totalAiGenerations ?? 0})
               </span>
             </div>
             <div className="flex justify-between gap-2">
               <span className="text-muted-foreground">Tokens tiêu thụ</span>
               <span className="font-semibold text-foreground">
-                {aiChatUsage.aiTokensInWindow.toLocaleString("vi-VN")} trong kỳ (tổng{" "}
-                {aiChatUsage.totalAiTokens.toLocaleString("vi-VN")})
+                {(aiChatUsage.aiTokensInWindow ?? 0).toLocaleString("vi-VN")} trong kỳ (tổng{" "}
+                {(aiChatUsage.totalAiTokens ?? 0).toLocaleString("vi-VN")})
               </span>
             </div>
             <div className="flex justify-between gap-2 border-t border-border/50 pt-2">
