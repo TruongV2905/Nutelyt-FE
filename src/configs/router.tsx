@@ -7,6 +7,7 @@ import ProtectedRoute from "@/layouts/ProtectedRoute"
 import LoginPage from "@/pages/auth/LoginPage"
 import DashboardPage from "@/pages/admin/DashboardPage"
 import UsersPage from "@/pages/admin/UsersPage"
+import UserDetailPage from "@/pages/admin/UserDetailPage"
 import DietsPage from "@/pages/admin/DietsPage"
 import HealthGoalsPage from "@/pages/admin/HealthGoalsPage"
 import MedicalConditionsPage from "@/pages/admin/MedicalConditionsPage"
@@ -35,6 +36,7 @@ export const router = createBrowserRouter([
         children: [
           { path: ROUTE.ADMIN_DASHBOARD, element: <DashboardPage /> },
           { path: ROUTE.ADMIN_USERS, element: <UsersPage /> },
+          { path: ROUTE.ADMIN_USER_DETAIL, element: <UserDetailPage /> },
           { path: ROUTE.ADMIN_DIETS, element: <DietsPage /> },
           { path: ROUTE.ADMIN_HEALTH_GOALS, element: <HealthGoalsPage /> },
           { path: ROUTE.ADMIN_MEDICAL_CONDITIONS, element: <MedicalConditionsPage /> },

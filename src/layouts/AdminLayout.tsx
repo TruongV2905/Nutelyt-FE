@@ -30,7 +30,9 @@ export default function AdminLayout() {
     if (isMobileOpen) setIsMobileOpen(false)
   }
 
-  const pageTitle = PAGE_TITLE[location.pathname] ?? "Nutelyt Admin"
+  const pageTitle = location.pathname.startsWith(`${ROUTE.ADMIN_USERS}/`)
+    ? "Chi tiết người dùng"
+    : PAGE_TITLE[location.pathname] ?? "Nutelyt Admin"
 
   return (
     <div className="flex min-h-svh bg-background">

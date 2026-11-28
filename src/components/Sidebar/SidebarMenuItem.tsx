@@ -24,9 +24,11 @@ export function SidebarMenuItem({
   const triggerRef = useRef<HTMLAnchorElement & HTMLButtonElement>(null)
   const [tooltipPos, setTooltipPos] = useState<{ top: number; left: number } | null>(null)
 
-  // Normalize both paths for accurate comparison
+  // Normalize both paths for accurate comparison (hỗ trợ cả trang con /admin/users/:id)
   const isActive = item.href
-    ? normalizePath(location.pathname) === normalizePath(item.href)
+    ? normalizePath(location.pathname) === normalizePath(item.href) ||
+      (item.href !== "/admin" &&
+        normalizePath(location.pathname).startsWith(`${normalizePath(item.href)}/`))
     : false
   const hasSubmenu = item.submenu && item.submenu.length > 0
 

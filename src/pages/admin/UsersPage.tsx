@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
-import { useSearchParams } from "react-router-dom"
+import { useNavigate, useSearchParams } from "react-router-dom"
 import { toast } from "react-toastify"
-import { SearchIcon, ShieldBanIcon, ShieldCheckIcon, ShieldOffIcon } from "lucide-react"
+import { BarChart3Icon, SearchIcon, ShieldBanIcon, ShieldCheckIcon, ShieldOffIcon } from "lucide-react"
 import { PageHeader } from "@/components/common/PageHeader"
 import { DataTablePagination } from "@/components/common/DataTablePagination"
 import { EmptyState, ErrorState } from "@/components/common/DataState"
@@ -36,8 +36,10 @@ import {
 } from "@/components/ui/table"
 import { useDebounce } from "@/hooks/useDebounce"
 import { formatDateTimeVietnam } from "@/utils/timeFeature"
+import { ROUTE } from "@/models/routePath"
 import type { AdminUser, UserStatus } from "@/types/user.type"
 import { useAdminUsers, useUpdateAdminUserStatus } from "@/features/admin-users/adminUsers.resource"
+import { UserKpiCards } from "@/features/admin-users/UserKpiCards"
 
 const PAGE_SIZE = 10
 
@@ -54,6 +56,7 @@ const STATUS_VARIANT: Record<UserStatus, "success" | "secondary" | "destructive"
 }
 
 export default function UsersPage() {
+  const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const page = Number(searchParams.get("page") ?? 0)
   const status = searchParams.get("status") ?? "ALL"
@@ -130,8 +133,10 @@ export default function UsersPage() {
     <div className="space-y-4">
       <PageHeader
         title="Người dùng"
-        description="Danh sách tài khoản CLIENT và ADMIN, tìm kiếm, lọc và quản lý trạng thái."
+        description="Danh sách tài khoản CLIENT và ADMIN. Nhấn vào một dòng để xem chi tiết & biểu đồ tần suất sử dụng."
       />
+
+      <UserKpiCards />
 
       <Card className="gap-0 py-0">
         <div className="flex flex-wrap items-center gap-2 border-b border-border p-3">
@@ -188,11 +193,18 @@ export default function UsersPage() {
             </TableHeader>
             <TableBody>
               {users.map((user) => (
-                <TableRow key={user.id}>
+                <TableRow
+                  key={user.id}
+                  onClick={() => navigate(`${ROUTE.ADMIN_USERS}/${user.id}`)}
+                  className="cursor-pointer"
+                >
                   <TableCell>
                     <div className="flex items-center gap-2.5">
                       <Avatar className="size-8">
-                        <AvatarImage src={user.avatarUrl} alt={user.fullName ?? user.email} />
+                        <AvatarImage
+                          src={user.avatarUrl ?? undefined}
+                          alt={user.fullName ?? user.email}
+                        />
                         <AvatarFallback>
                           {(user.fullName ?? user.email).slice(0, 1).toUpperCase()}
                         </AvatarFallback>
@@ -203,7 +215,7 @@ export default function UsersPage() {
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="font-mono text-xs">{user.code}</TableCell>
+                  <TableCell className="font-mono text-xs">{user.code || "—"}</TableCell>
                   <TableCell>{user.phone || "—"}</TableCell>
                   <TableCell>
                     <Badge variant={user.role === "ADMIN" ? "info" : "outline"}>{user.role}</Badge>
@@ -214,39 +226,49 @@ export default function UsersPage() {
                   <TableCell className="text-muted-foreground">
                     {formatDateTimeVietnam(user.createdAt)}
                   </TableCell>
-                  <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          disabled={user.role === "ADMIN"}
-                        >
-                          Đổi trạng thái
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem
-                          disabled={user.status === "ACTIVE"}
-                          onClick={() => setPendingStatusChange({ user, nextStatus: "ACTIVE" })}
-                        >
-                          <ShieldCheckIcon /> Kích hoạt
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          disabled={user.status === "INACTIVE"}
-                          onClick={() => setPendingStatusChange({ user, nextStatus: "INACTIVE" })}
-                        >
-                          <ShieldOffIcon /> Ngừng hoạt động
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          variant="destructive"
-                          disabled={user.status === "BANNED"}
-                          onClick={() => setPendingStatusChange({ user, nextStatus: "BANNED" })}
-                        >
-                          <ShieldBanIcon /> Khóa tài khoản
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                  <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
+                    <div className="inline-flex items-center justify-end gap-1.5">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => navigate(`${ROUTE.ADMIN_USERS}/${user.id}`)}
+                      >
+                        <BarChart3Icon className="size-3.5" />
+                        Thống kê
+                      </Button>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={user.role === "ADMIN"}
+                          >
+                            Đổi trạng thái
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem
+                            disabled={user.status === "ACTIVE"}
+                            onClick={() => setPendingStatusChange({ user, nextStatus: "ACTIVE" })}
+                          >
+                            <ShieldCheckIcon /> Kích hoạt
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            disabled={user.status === "INACTIVE"}
+                            onClick={() => setPendingStatusChange({ user, nextStatus: "INACTIVE" })}
+                          >
+                            <ShieldOffIcon /> Ngừng hoạt động
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            variant="destructive"
+                            disabled={user.status === "BANNED"}
+                            onClick={() => setPendingStatusChange({ user, nextStatus: "BANNED" })}
+                          >
+                            <ShieldBanIcon /> Khóa tài khoản
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}

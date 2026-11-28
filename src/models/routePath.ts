@@ -5,6 +5,7 @@ export const ROUTE = {
   ADMIN: "/admin",
   ADMIN_DASHBOARD: "/admin",
   ADMIN_USERS: "/admin/users",
+  ADMIN_USER_DETAIL: "/admin/users/:id",
   ADMIN_DIETS: "/admin/diets",
   ADMIN_HEALTH_GOALS: "/admin/health-goals",
   ADMIN_MEDICAL_CONDITIONS: "/admin/medical-conditions",
