@@ -32,6 +32,7 @@ import {
   useUpdateAdminNutrientRule,
 } from "@/features/admin-nutrient-rules/adminNutrientRules.resource"
 import { useAdminNutrients } from "@/features/admin-nutrition/adminNutrition.resource"
+import { healthGoalResource, medicalConditionResource } from "@/features/catalog/catalogs.config"
 
 const COMPARISON_LABEL: Record<string, string> = {
   ABOVE: "Vượt ngưỡng (ABOVE)",
@@ -79,8 +80,8 @@ export function NutrientRuleFormDialog({ open, onOpenChange, editingId }: Nutrie
         <DialogHeader>
           <DialogTitle>{isEditing ? "Cập nhật quy tắc dinh dưỡng" : "Thêm quy tắc dinh dưỡng"}</DialogTitle>
           <DialogDescription>
-            Dùng để chấm điểm mức độ phù hợp món ăn theo hồ sơ sức khỏe. Mã điều kiện/mục tiêu là mã tham
-            chiếu, không cần đã tồn tại trong catalog.
+            Dùng để chấm điểm mức độ phù hợp món ăn theo hồ sơ sức khỏe. Mã bệnh lý và mã mục tiêu sức khỏe
+            được chọn từ danh mục hiện có.
           </DialogDescription>
         </DialogHeader>
 
@@ -109,6 +110,22 @@ function NutrientRuleForm({ editingId, onDone, onCancel }: NutrientRuleFormProps
   const detailQuery = useAdminNutrientRuleDetail({ id: editingId ?? "" }, { enabled: isEditing })
   const nutrientsQuery = useAdminNutrients()
   const nutrients = nutrientsQuery.data?.result ?? []
+
+  const conditionsQuery = medicalConditionResource.useList({
+    page: 0,
+    size: 100,
+    sortBy: "name",
+    direction: "ASC",
+  })
+  const conditions = conditionsQuery.data?.result.data ?? []
+
+  const goalsQuery = healthGoalResource.useList({
+    page: 0,
+    size: 100,
+    sortBy: "name",
+    direction: "ASC",
+  })
+  const goals = goalsQuery.data?.result.data ?? []
 
   const [values, setValues] = useState<NutrientRuleInput>(EMPTY_FORM)
   const [errors, setErrors] = useState<Partial<Record<keyof NutrientRuleInput, string>>>({})
@@ -331,22 +348,27 @@ function NutrientRuleForm({ editingId, onDone, onCancel }: NutrientRuleFormProps
 
       <div className="grid grid-cols-2 gap-3">
         <div className="grid gap-1.5">
-          <Label>Mã bệnh lý áp dụng (conditionCodes)</Label>
-          <div className="flex gap-2">
-            <Input
-              value={conditionInput}
-              onChange={(e) => setConditionInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault()
-                  addCode("conditionCodes", conditionInput, () => setConditionInput(""))
-                }
-              }}
-              placeholder="VD: CARDIOVASCULAR_DISEASE"
-            />
+          <Label>Mã bệnh lý áp dụng</Label>
+          <div className="flex min-w-0 gap-2">
+            <Select value={conditionInput} onValueChange={setConditionInput}>
+              <SelectTrigger className="w-full min-w-0 overflow-hidden [&>span]:truncate">
+                <SelectValue placeholder={conditionsQuery.isLoading ? "Đang tải..." : "Chọn bệnh lý"} />
+              </SelectTrigger>
+              <SelectContent>
+                {conditions
+                  .filter((c) => c.isActive && !values.conditionCodes.includes(c.code))
+                  .map((c) => (
+                    <SelectItem key={c.code} value={c.code}>
+                      {c.name} ({c.code})
+                    </SelectItem>
+                  ))}
+              </SelectContent>
+            </Select>
             <Button
               type="button"
               variant="outline"
+              className="shrink-0"
+              disabled={!conditionInput}
               onClick={() => addCode("conditionCodes", conditionInput, () => setConditionInput(""))}
             >
               Thêm
@@ -369,26 +391,35 @@ function NutrientRuleForm({ editingId, onDone, onCancel }: NutrientRuleFormProps
               ))}
             </div>
           )}
-          <p className="text-xs text-muted-foreground">Để trống = áp dụng chung cho mọi bệnh lý.</p>
+          {conditionsQuery.isError ? (
+            <p className="text-xs text-destructive">Không tải được danh mục bệnh lý, vui lòng thử lại.</p>
+          ) : (
+            <p className="text-xs text-muted-foreground">Để trống = áp dụng chung cho mọi bệnh lý.</p>
+          )}
         </div>
 
         <div className="grid gap-1.5">
-          <Label>Mã mục tiêu sức khỏe áp dụng (goalCodes)</Label>
-          <div className="flex gap-2">
-            <Input
-              value={goalInput}
-              onChange={(e) => setGoalInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault()
-                  addCode("goalCodes", goalInput, () => setGoalInput(""))
-                }
-              }}
-              placeholder="VD: MUSCLE_GAIN"
-            />
+          <Label>Mã mục tiêu sức khỏe áp dụng</Label>
+          <div className="flex min-w-0 gap-2">
+            <Select value={goalInput} onValueChange={setGoalInput}>
+              <SelectTrigger className="w-full min-w-0 overflow-hidden [&>span]:truncate">
+                <SelectValue placeholder={goalsQuery.isLoading ? "Đang tải..." : "Chọn mục tiêu"} />
+              </SelectTrigger>
+              <SelectContent>
+                {goals
+                  .filter((g) => g.isActive && !values.goalCodes.includes(g.code))
+                  .map((g) => (
+                    <SelectItem key={g.code} value={g.code}>
+                      {g.name} ({g.code})
+                    </SelectItem>
+                  ))}
+              </SelectContent>
+            </Select>
             <Button
               type="button"
               variant="outline"
+              className="shrink-0"
+              disabled={!goalInput}
               onClick={() => addCode("goalCodes", goalInput, () => setGoalInput(""))}
             >
               Thêm
@@ -411,7 +442,11 @@ function NutrientRuleForm({ editingId, onDone, onCancel }: NutrientRuleFormProps
               ))}
             </div>
           )}
-          <p className="text-xs text-muted-foreground">Để trống = áp dụng chung cho mọi mục tiêu.</p>
+          {goalsQuery.isError ? (
+            <p className="text-xs text-destructive">Không tải được danh mục mục tiêu, vui lòng thử lại.</p>
+          ) : (
+            <p className="text-xs text-muted-foreground">Để trống = áp dụng chung cho mọi mục tiêu.</p>
+          )}
         </div>
       </div>
 
